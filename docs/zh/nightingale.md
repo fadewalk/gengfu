@@ -2,7 +2,15 @@
 
 更夫不替代夜莺的监控与告警判定，而是承接夜莺产生告警之后的降噪、值班、事件与 AI 分析。推荐接入方式是夜莺的 **Webhook 通知**。
 
-## 架构总览
+## 平台总体架构
+
+更夫把告警接入、Provider 适配、去重与关联、Incident、工作流、值班认领和国内 IM 通知放在同一条主路径上。夜莺、Prometheus、Zabbix 等监控系统仍是告警源，更夫不替代监控判定；AI 分析通过 OpenAI 兼容接口接入国产模型，属于可选能力。
+
+![更夫 Gengfu AIOps 告警平台总体架构](/images/gengfu-platform-architecture.svg)
+
+[打开交互版总体架构图](./diagrams/gengfu-platform-architecture.html)
+
+## 夜莺接入架构
 
 夜莺的告警通知进入更夫 API 后，先经过 Provider 适配与指纹去重，再写入告警/事件库；规则引擎把相关告警聚合为 Incident，工作流按 CEL 条件触发钉钉、企业微信或飞书通知。值班排班负责认领链接、MTTA 和超时升级检查。
 
