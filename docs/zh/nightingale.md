@@ -14,6 +14,14 @@ aside: false
 
 [打开交互版总体架构图](./diagrams/gengfu-platform-architecture.html)
 
+## 告警处理时序
+
+这张图展开总体架构里「告警处理管线 → 规则引擎 → 工作流」之间的调用关系：夜莺 POST 进来后，API 先返回 `202`，Provider 解析原始体，后台管线做维护窗口、指纹去重、入库，再交给规则引擎聚合 Incident，最后由工作流执行通知。Redis/ARQ 是可选异步路径，Pusher 负责通知 UI 刷新，不阻塞主流程。
+
+![更夫告警接入与处理时序](/images/gengfu-alert-flow-sequence.svg)
+
+[打开交互版告警处理时序](./diagrams/gengfu-alert-flow-sequence.html)
+
 ## 夜莺接入架构
 
 夜莺的告警通知进入更夫 API 后，先经过 Provider 适配与指纹去重，再写入告警/事件库；规则引擎把相关告警聚合为 Incident，工作流按 CEL 条件触发钉钉、企业微信或飞书通知。值班排班负责认领链接、MTTA 和超时升级检查。
