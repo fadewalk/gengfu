@@ -1,5 +1,7 @@
 docs/*
 # 企业版（EE）模块不随本发行版分发，构建上下文一并排除
+# 上游 0.55 起 EE 位于根目录 ee/，旧版本在 keep/ee/
+ee
 keep/ee
 keep-ui/node_modules
 keep-ui/.next/*

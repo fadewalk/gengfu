@@ -88,7 +88,7 @@
 
 ## 与上游 Keep 的关系
 
-本仓库是 [keephq/keep](https://github.com/keephq/keep)（MIT License）的中文发行版。更夫独立演进：按自己的路线图做国内化与二次开发，不向上游回馈 PR；每季度审阅一次上游变更，安全修复与核心 bug 修复按需 cherry-pick 吸收，其余不跟进。MIT 许可证与版权声明完整保留，致谢见文末。发行版不包含上游 `keep/ee` 企业版模块（Auth0、Azure AD、Keycloak 认证），仅保留 MIT 许可范围内的能力。
+本仓库是 [keephq/keep](https://github.com/keephq/keep)（MIT License）的中文发行版。更夫独立演进：按自己的路线图做国内化与二次开发，不向上游回馈 PR；每季度审阅一次上游变更，安全修复与核心 bug 修复按需 cherry-pick 吸收，其余不跟进。MIT 许可证与版权声明完整保留，致谢见文末。发行版不包含上游 `ee/` 企业版模块（旧版本为 `keep/ee/`）（Auth0、Azure AD、Keycloak 认证），仅保留 MIT 许可范围内的能力。
 
 </br>
 

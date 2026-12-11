@@ -16,7 +16,7 @@ MIT 许可证要求保留原版权声明与许可声明。本仓库根目录的 
 
 二、企业版代码的排除
 
-上游仓库 keep/ee 目录中的 Enterprise Edition（EE）代码适用单独的 Keep Enterprise Edition License，
+上游仓库的 ee/ 目录（旧版本为 keep/ee/）中的 Enterprise Edition（EE）代码适用单独的 Keep Enterprise Edition License，
 其版权归 Keep Alerting LTD，许可证禁止在无有效企业订阅的情况下复制、发布、分发、再许可或销售。
 本发行版已从源码树与构建上下文中排除该目录，不包含 Auth0、Azure AD、Keycloak 等企业版认证实现。
 本发行版仅包含 MIT 许可范围内的代码。
