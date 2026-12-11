@@ -5,36 +5,36 @@ sidebarTitle: "配置"
 
 ## 背景
 
-Keep 可以通过环境变量高度配置。这允许您自定义后端和前端组件的各个方面，而无需修改代码。环境变量可以在您的部署环境中设置，例如在 Kubernetes 配置、Docker Compose 文件中或直接在主机系统上设置。
+更夫可以通过环境变量高度配置。这允许您自定义后端和前端组件的各个方面，而无需修改代码。环境变量可以在您的部署环境中设置，例如在 Kubernetes 配置、Docker Compose 文件中或直接在主机系统上设置。
 
 ## 后端环境变量
 
 ### 常规
 
 <Info>
-  常规配置变量控制 Keep 服务器的核心行为。
+  常规配置变量控制更夫服务器的核心行为。
   这些设置决定基本方面，例如服务器的主机、端口，
   以及是否启用某些组件（如调度器和消费者）。
 </Info>
 
 |               Env var                |                        用途                        | 必填 |         默认值          |        有效选项         |
 | :----------------------------------: | :-------------------------------------------------: | :--: | :---------------------: | :-------------------: |
-|            **KEEP_HOST**             |        指定 Keep 服务器的主机        |   否   |           "0.0.0.0"            | 有效主机名或 IP 地址 |
+|            **KEEP_HOST**             |        指定更夫服务器的主机        |   否   |           "0.0.0.0"            | 有效主机名或 IP 地址 |
 |               **PORT**               |  指定后端服务器运行的端口  |   否   |              8080              |    任何有效端口号     |
 |            **SCHEDULER**             |      启用或禁用工作流调度器       |   否   |             "true"             |      "true" 或 "false"       |
 |             **CONSUMER**             |           启用或禁用消费者            |   否   |             "true"             |      "true" 或 "false"       |
-|           **KEEP_VERSION**           |              指定 Keep 版本               |   否   |           "unknown"            |     有效版本字符串     |
-|           **KEEP_API_URL**           |              指定 Keep API URL               |   否   | 根据 HOST 和 PORT 构建 |          有效 URL           |
+|           **KEEP_VERSION**           |              指定更夫版本               |   否   |           "unknown"            |     有效版本字符串     |
+|           **KEEP_API_URL**           |              指定更夫 API URL               |   否   | 根据 HOST 和 PORT 构建 |          有效 URL           |
 |      **KEEP_STORE_RAW_ALERTS**       |             启用存储原始告警             |   否   |            "false"             |      "true" 或 "false"       |
 | **TENANT_CONFIGURATION_RELOAD_TIME** |    重新加载租户配置的时间（分钟）    |   否   |               5                |       正整数       |
-|       **KEEP_LIVE_DEMO_MODE**        | Keep 将模拟传入的告警和其他活动 |   否   |            "false"             |      "true" 或 "false"       |
+|       **KEEP_LIVE_DEMO_MODE**        | 更夫将模拟传入的告警和其他活动 |   否   |            "false"             |      "true" 或 "false"       |
 
 ### 日志记录和环境
 
 <Info>
-  日志记录和环境配置决定 Keep 如何生成和
+  日志记录和环境配置决定更夫如何生成和
   格式化日志输出。这些设置对于调试、监控和
-  了解不同环境中 Keep 实例的行为至关重要。
+  了解不同环境中更夫实例的行为至关重要。
 </Info>
 
 |       Env var        |                         用途                         | 必填 |    默认值    |                  有效选项                  |
@@ -47,7 +47,7 @@ Keep 可以通过环境变量高度配置。这允许您自定义后端和前端
 ### 数据库
 
 <Info>
-  数据库配置对于 Keep 的数据持久化至关重要。Keep 支持
+  数据库配置对于更夫的数据持久化至关重要。更夫支持
   通过 SQLAlchemy 使用各种数据库后端，允许灵活选择
   和配置您首选的数据库系统。
 </Info>
@@ -67,9 +67,9 @@ Keep 可以通过环境变量高度配置。这允许您自定义后端和前端
 ### 资源调配
 
 <Info>
-  资源调配设置控制 Keep 如何设置初始资源。
+  资源调配设置控制更夫如何设置初始资源。
   此配置对于自动化设置过程特别重要，
-  并确保 Keep 启动时必要的资源可用。
+  并确保更夫启动时必要的资源可用。
 </Info>
 <Tip>
   要详细了解资源调配及其配置，请参阅
@@ -83,8 +83,8 @@ Keep 可以通过环境变量高度配置。这允许您自定义后端和前端
 ### 认证
 
 <Info>
-  认证配置决定 Keep 如何验证用户身份和
-  管理访问控制。这些设置对于保护您的 Keep
+  认证配置决定更夫如何验证用户身份和
+  管理访问控制。这些设置对于保护您的更夫
   实例并与各种认证提供商集成至关重要。
 </Info>
 <Tip>
@@ -105,10 +105,10 @@ Keep 可以通过环境变量高度配置。这允许您自定义后端和前端
 
 <Info>
   这些设置允许同一 Kubernetes 集群内的受信任服务在
-  不需要 Keep API 密钥的情况下向 Keep POST 告警。这适用于
+  不需要更夫 API 密钥的情况下向更夫 POST 告警。这适用于
   服务到服务的通信，其中网络级认证（例如
   Istio mTLS 与 AuthorizationPolicy）确保只有授权的调用者可以
-  访问 Keep 的告警摄取端点。
+  访问更夫的告警摄取端点。
 </Info>
 
 |                   Env var                    |                                   用途                                    | 必填 | 默认值 |    有效选项     |
@@ -117,7 +117,7 @@ Keep 可以通过环境变量高度配置。这允许您自定义后端和前端
 
 当 `KEEP_ALLOW_MESH_ALERT_INGESTION` 设置为 `"true"` 时，不携带 API 密钥或 bearer 令牌的 `/alerts/event*` 请求将被接受，并作为具有 `webhook` 角色的内部服务进行认证。
 
-调用服务可以选择设置 `X-Service-Name` HTTP 头，以在 Keep 的日志和审计跟踪中标识自己：
+调用服务可以选择设置 `X-Service-Name` HTTP 头，以在更夫的日志和审计跟踪中标识自己：
 
 ```bash
 curl -X POST http://keep-backend:8080/alerts/event \
@@ -134,13 +134,13 @@ curl -X POST http://keep-backend:8080/alerts/event \
   此功能绕过告警摄取端点的 API 密钥认证。您**必须**将其与网络级访问控制（如
   Istio AuthorizationPolicy）配对，以限制哪些服务可以访问这些
   端点。如果没有网络级 enforcement，任何可以访问
-  Keep 后端的客户端都可以 POST 告警。
+  更夫后端的客户端都可以 POST 告警。
 </Warning>
 
 ### 密钥管理
 
 <Info>
-  密钥管理配置指定 Keep 如何处理敏感
+  密钥管理配置指定更夫如何处理敏感
   信息。这对于安全存储和访问机密
   数据（如 API 密钥和集成凭证）至关重要。
 </Info>
@@ -153,8 +153,8 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ### OpenTelemetry
 
 <Info>
-  OpenTelemetry 配置为 Keep 启用全面的可观测性。
-  这些设置允许您将 Keep 与各种监控和跟踪
+  OpenTelemetry 配置为更夫启用全面的可观测性。
+  这些设置允许您将更夫与各种监控和跟踪
   系统集成，增强您调试和优化性能的能力。
 </Info>
 
@@ -174,7 +174,7 @@ curl -X POST http://keep-backend:8080/alerts/event \
 
 <Info>
   WebSocket 服务器配置控制
-  Keep 中的实时通信能力。
+  更夫中的实时通信能力。
   这些设置对于启用需要
   即时更新和通知的功能很重要。
 </Info>
@@ -194,7 +194,7 @@ curl -X POST http://keep-backend:8080/alerts/event \
 
 <Info>
   OpenAI 配置用于与 OpenAI 服务集成。这些
-  设置在您利用 Keep 内的 OpenAI 功能进行
+  设置在您利用更夫内的 OpenAI 功能进行
   自然语言处理或 AI 辅助操作时很重要。
 </Info>
 
@@ -206,16 +206,16 @@ curl -X POST http://keep-backend:8080/alerts/event \
 |     **OPENAI_BASE_URL**     | OpenAI API 基础 URL（用于 LiteLLM 代理） |   否   |    None     |          有效 URL（例如 "http://localhost:4000"）          |  两者   |
 
 <Tip>
-  对于各种不同的基于 LLM 的功能，我们还需要为 Keep 的前端设置这些
+  对于各种不同的基于 LLM 的功能，我们还需要为更夫的前端设置这些
   环境变量。
 </Tip>
 
 ### Posthog
 
 <Info>
-  Posthog 配置控制 Keep 与 Posthog 分析
+  Posthog 配置控制更夫与 Posthog 分析
   平台的集成。这些设置对于跟踪使用模式和收集
-  关于 Keep 实例使用情况的见解很有用。
+  关于更夫实例使用情况的见解很有用。
 </Info>
 
 |       Env var        |            用途            | 必填 |                   默认值                   |     有效选项     |
@@ -226,9 +226,9 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ### Sentry
 
 <Info>
-  Sentry 配置控制 Keep 与 Sentry 的集成以进行错误
+  Sentry 配置控制更夫与 Sentry 的集成以进行错误
   监控和报告。这些设置对于维护
-  Keep 实例的稳定性和可靠性很重要。
+  更夫实例的稳定性和可靠性很重要。
 </Info>
 
 |       Env var       |           用途           | 必填 | 默认值 |   有效选项   |
@@ -238,9 +238,9 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ### Ngrok
 
 <Info>
-  Ngrok 配置启用到 Keep 实例的安全隧道。这些
+  Ngrok 配置启用到更夫实例的安全隧道。这些
   设置在开发或需要安全地将
-  本地 Keep 实例暴露到互联网时特别有用。
+  本地更夫实例暴露到互联网时特别有用。
 </Info>
 
 |       Env var        |            用途             | 必填 | 默认值 |     有效选项      |
@@ -252,9 +252,9 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ### Elasticsearch
 
 <Info>
-  Elasticsearch 配置控制 Keep 与 Elasticsearch 的集成以实现
+  Elasticsearch 配置控制更夫与 Elasticsearch 的集成以实现
   高级搜索功能。如果您使用
-  Elasticsearch 来增强 Keep 的搜索功能和性能，这些设置很重要。
+  Elasticsearch 来增强更夫的搜索功能和性能，这些设置很重要。
 </Info>
 
 |         Env var          |                   用途                   |           必填           | 默认值 |         有效选项         |
@@ -269,9 +269,9 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ### Redis
 
 <Info>
-  Redis 配置指定 Keep 的 Redis
+  Redis 配置指定更夫的 Redis
   实例的连接详情。Redis 用于各种缓存和排队目的，使
-  这些设置对于优化 Keep 的性能和可扩展性很重要。
+  这些设置对于优化更夫的性能和可扩展性很重要。
 </Info>
 
 |      Env var       |        用途        | 必填 |   默认值   |        有效选项         |
@@ -284,7 +284,7 @@ curl -X POST http://keep-backend:8080/alerts/event \
 
 ### Redis Sentinel
 <Info>
-  Redis sentinel 配置指定 Keep 的 Redis sentinel
+  Redis sentinel 配置指定更夫的 Redis sentinel
   实例的连接详情。当您有 redis 集群时使用 Redis sentinel，它充当代理。
 </Info>
 
@@ -300,8 +300,8 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ### ARQ
 
 <Info>
-  ARQ（异步任务队列）配置控制 Keep 的后台任务
-  处理。这些设置对于管理 Keep 如何处理
+  ARQ（异步任务队列）配置控制更夫的后台任务
+  处理。这些设置对于管理更夫如何处理
   长时间运行或调度的任务至关重要，确保高效的资源利用和
   响应能力。
 </Info>
@@ -316,7 +316,7 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ### 速率限制
 
 <Info>
-  速率限制配置控制可以在指定时间范围内向 Keep's
+  速率限制配置控制可以在指定时间范围内向更夫的
   API 端点发出的请求数量。这有助于防止滥用并
   确保系统稳定性。
 </Info>
@@ -350,7 +350,7 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ## 前端环境变量
 
 <Info>
-  前端配置变量控制 Keep's
+  前端配置变量控制更夫的
   用户界面的行为和功能。这些设置对于自定义前端的
   外观、功能以及与后端服务的集成至关重要。
 </Info>
@@ -359,7 +359,7 @@ curl -X POST http://keep-backend:8080/alerts/event \
 
 | Env var                            | 用途                                                             | 必填 | 默认值 | 有效选项   |
 | ---------------------------------- | ---------------------------------------------------------------- | ---- | ------------- | --------------- |
-| **API_URL**                        | 指定 Keep 后端 API 的 URL                           | 是      | None          | 有效 URL       |
+| **API_URL**                        | 指定更夫后端 API 的 URL                           | 是      | None          | 有效 URL       |
 | **AUTH_SESSION_TIMEOUT**           | 指定用户会话超时时间（秒）。默认值为 30 天。      | 否       | 2592000       | 秒值|
 | **KEEP_HIDE_SENSITIVE_FIELDS**     | 隐藏敏感字段                                              | 否       | None          | "true", "false" |
 | **HIDE_NAVBAR_CORRELATION**        | 在 UI 导航栏中隐藏关联页面        | 否       | None          | "true"          |
@@ -374,8 +374,8 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ### 认证
 
 <Info>
-  认证配置决定 Keep 如何验证用户身份和
-  管理访问控制。这些设置对于保护您的 Keep
+  认证配置决定更夫如何验证用户身份和
+  管理访问控制。这些设置对于保护您的更夫
   实例并与各种认证提供商集成至关重要。
 </Info>
 
@@ -395,7 +395,7 @@ curl -X POST http://keep-backend:8080/alerts/event \
 ### Pusher
 
 <Info>
-  Pusher 配置对于在 Keep's 前端中启用实时更新和
+  Pusher 配置对于在更夫的 前端中启用实时更新和
   通信至关重要。这些设置允许前端与 Pusher 服务器建立 WebSocket 连接，促进即时
   更新和通知。
 </Info>

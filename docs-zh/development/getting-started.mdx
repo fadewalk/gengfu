@@ -4,9 +4,9 @@ sidebarTitle: "入门指南"
 ---
 
 ### Docker-compose 开发镜像
-您可以使用 `docker-compose.dev.yaml` 以开发模式启动 Keep。
+您可以使用 `docker-compose.dev.yaml` 以开发模式启动更夫。
 
-首先，克隆 Keep 仓库：
+首先，克隆更夫仓库：
 ```
 git clone https://github.com/keephq/keep.git && cd keep
 ```
@@ -16,27 +16,27 @@ git clone https://github.com/keephq/keep.git && cd keep
 docker compose -f docker-compose.dev.yml up
 ```
 
-### 安装 Keep CLI
+### 安装更夫 CLI
 
-首先，克隆 Keep 仓库：
+首先，克隆更夫仓库：
 
 ```shell
 git clone https://github.com/keephq/keep.git && cd keep
 ```
 
-安装 Keep CLI
+安装更夫 CLI
 
 ```shell
 poetry install
 ```
 
-要访问 Keep CLI，请激活环境并从 shell 进入。
+要访问更夫 CLI，请激活环境并从 shell 进入。
 
 ```shell
 poetry shell
 ```
 
-从现在开始，Keep 应该已本地安装并可从命令行访问，通过执行以下命令测试：
+从现在开始，更夫应该已本地安装并可从命令行访问，通过执行以下命令测试：
 
 ```
 keep version
@@ -44,7 +44,7 @@ keep version
 
 ## 启用自动补全
 
-**Keep 的 CLI 支持 shell 自动补全，这可以让您的生活变得更轻松 😌**
+**更夫的 CLI 支持 shell 自动补全，这可以让您的生活变得更轻松 😌**
 
 如果您使用的是 zsh
 
@@ -68,7 +68,7 @@ eval "$(_KEEP_COMPLETE=bash_source keep)"
 poetry run coverage run --branch -m pytest --ignore=tests/e2e_tests/
 ```
 
-运行端到端测试（请先在本地运行 Keep）：
+运行端到端测试（请先在本地运行更夫）：
 ```bash
 poetry run playwright install;
 poetry run coverage run --branch -m pytest -s tests/e2e_tests/
@@ -84,7 +84,7 @@ alembic -c keep/alembic.ini revision --autogenerate -m "Your message"
 提示：请确保您的模型已导入到 `./api/models/db/migrations/env.py` 中，以便自动生成器能够识别它们。
 
 ## VS Code（或 Cursor）
-通过将以下配置添加到您的 `.vscode/launch.json`，在克隆仓库后从 VS Code（或 Cursor）运行 Keep：
+通过将以下配置添加到您的 `.vscode/launch.json`，在克隆仓库后从 VS Code（或 Cursor）运行更夫：
 
 ```json
 {
@@ -162,17 +162,17 @@ docker run -d -p 6001:6001 -p 9601:9601 -e SOKETI_USER_AUTHENTICATION_TIMEOUT=30
 <Info>要使本指南正常工作，需要安装 [VS Code Docker](https://marketplace.visualstudio.com/items?itemName=ms-azuretools.vscode-docker) 扩展。</Info>
 <Tip>在气隙环境（air-gapped environments）中，您可以考虑在一台连接互联网的计算机上构建容器，使用 docker save 导出镜像，然后在气隙环境中使用 docker load 加载镜像，最后使用运行配置。</Tip>
 
-在某些情况下，如果您无法直接在本地笔记本电脑上运行 Keep（例如使用 Windows），或者无法访问其所有依赖项（例如在气隙环境中），您仍然可以使用 VS Code（或 Cursor）和 Docker 来完成开发。
+在某些情况下，如果您无法直接在本地笔记本电脑上运行更夫（例如使用 Windows），或者无法访问其所有依赖项（例如在气隙环境中），您仍然可以使用 VS Code（或 Cursor）和 Docker 来完成开发。
 
 为此，请按照以下步骤操作：
 
-1. 克隆 Keep 并用 VS Code（或 Cursor）打开
-2. 创建一个 tasks.json 文件来构建和运行 Keep API 和 Keep UI 容器
+1. 克隆更夫并用 VS Code（或 Cursor）打开
+2. 创建一个 tasks.json 文件来构建和运行更夫 API 和更夫 UI 容器
 3. 创建一个 launch.json 配置来启动容器并附加调试器
 4. 完美。
 
 
-### 克隆 Keep 并用 VS Code（或 Cursor）打开
+### 克隆更夫并用 VS Code（或 Cursor）打开
 ```
 git clone https://github.com/keephq/keep.git && cd keep
 code .
@@ -296,7 +296,7 @@ code .
 ```
 
 #### 不构建容器
-<Tip>要启动 Keep 而不构建容器，您需要将 `keep-api-dev` 和 `keep-ui-dev` 镜像加载到您的 docker 中。</Tip>
+<Tip>要启动更夫而不构建容器，您需要将 `keep-api-dev` 和 `keep-ui-dev` 镜像加载到您的 docker 中。</Tip>
 
 ```
 {

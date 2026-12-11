@@ -5,18 +5,18 @@
 #
 # 打开 http://localhost:4000 即可使用。
 # 默认 NO_AUTH 免认证模式（内网试用）；生产环境请配置认证，见下方 LDAP 段。
-# 数据默认落在 SQLite（keep-state 卷），无需外部数据库。
+# 数据默认落在 SQLite（gengfu-state 卷），无需外部数据库。
 # ============================================================
 
 services:
-  keep-frontend:
+  gengfu-frontend:
     image: ghcr.io/fadewalk/gengfu-ui:latest
     container_name: gengfu-frontend
     ports:
       - "${FRONTEND_PORT:-4000}:3000"
     environment:
       - AUTH_TYPE=${AUTH_TYPE:-NO_AUTH}
-      - API_URL=http://keep-backend:8080
+      - API_URL=http://gengfu-backend:8080
       # 浏览器访问后端的地址，改了 BACKEND_PORT 就要一起改
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8080}
       - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-secret}
@@ -29,15 +29,15 @@ services:
       - PUSHER_PORT=${WEBSOCKET_PORT:-6001}
       - PUSHER_APP_KEY=${PUSHER_APP_KEY:-keepappkey}
     volumes:
-      - keep-state:/state
+      - gengfu-state:/state
     depends_on:
-      keep-backend:
+      gengfu-backend:
         condition: service_healthy
     restart: unless-stopped
     networks:
       - gengfu-network
 
-  keep-backend:
+  gengfu-backend:
     image: ghcr.io/fadewalk/gengfu-api:latest
     container_name: gengfu-backend
     ports:
@@ -57,7 +57,7 @@ services:
       - PUSHER_APP_ID=${PUSHER_APP_ID:-1}
       - PUSHER_APP_KEY=${PUSHER_APP_KEY:-keepappkey}
       - PUSHER_APP_SECRET=${PUSHER_APP_SECRET:-keepappsecret}
-      - PUSHER_HOST=keep-websocket-server
+      - PUSHER_HOST=gengfu-websocket-server
       - PUSHER_PORT=6001
       - USE_NGROK=false
       - KEEP_API_URL=${KEEP_API_URL:-http://localhost:8080}
@@ -77,10 +77,10 @@ services:
       # Redis（ARQ 异步任务队列）。默认 false：SQLite + 无 Redis 即完整可用，
       # AI 报告自动降级为同步生成；需要异步任务时改 true（redis 服务已内置）
       - REDIS=${REDIS:-false}
-      - REDIS_HOST=keep-redis
+      - REDIS_HOST=gengfu-redis
       - REDIS_PORT=6379
     volumes:
-      - keep-state:/state
+      - gengfu-state:/state
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/healthcheck')"]
       interval: 30s
@@ -91,7 +91,7 @@ services:
     networks:
       - gengfu-network
 
-  keep-websocket-server:
+  gengfu-websocket-server:
     image: quay.io/soketi/soketi:1.4-16-debian
     container_name: gengfu-websocket
     ports:
@@ -121,7 +121,7 @@ services:
   #   networks:
   #     - gengfu-network
 
-  keep-redis:
+  gengfu-redis:
     image: redis:7-alpine
     container_name: gengfu-redis
     restart: unless-stopped
@@ -129,7 +129,7 @@ services:
       - gengfu-network
 
 volumes:
-  keep-state:
+  gengfu-state:
     driver: local
 
 networks:

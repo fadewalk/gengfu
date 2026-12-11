@@ -18,6 +18,6 @@ export default async function Page(props: PageProps) {
 // Metadata is defined statically for SEO purposes
 // The i18n translations are applied in the UI components
 export const metadata = {
-  title: "Keep - Alerts",
+  title: "更夫 - 告警",
   description: "Single pane of glass for all your alerts.",
 };

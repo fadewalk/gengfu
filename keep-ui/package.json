@@ -1,7 +1,7 @@
 {
-  "name": "keep-ui",
+  "name": "gengfu-ui",
   "version": "1.0.0",
-  "description": "Keep UI",
+  "description": "更夫 UI",
   "main": "next.config.js",
   "scripts": {
     "build-monaco-workers": "node scripts/build-monaco-workers-turbopack.js",

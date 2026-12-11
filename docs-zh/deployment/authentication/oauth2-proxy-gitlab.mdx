@@ -1,12 +1,12 @@
 ---
-title: "示例：OAuth2‑Proxy + Keep + GitLab SSO"
+title: "示例：OAuth2‑Proxy + 更夫 + GitLab SSO"
 ---
 
-关于使用 [oauth2‑proxy](https://oauth2‑proxy.github.io/) 和 NGINX Ingress Controller 为您的**自托管 GitLab** 向 [Keep](https://github.com/keephq) 添加单点登录的**分步烹饪书**。
+关于使用 [oauth2‑proxy](https://oauth2‑proxy.github.io/) 和 NGINX Ingress Controller 为您的**自托管 GitLab** 向 [更夫](https://github.com/fadewalk/gengfu) 添加单点登录的**分步烹饪书**。
 
 > **下面使用的约定**
 >
-> * `<keep-host>`             – 用户访问 Keep 的公共 FQDN（例如 `keep.example.com`）
+> * `<keep-host>`             – 用户访问更夫的公共 FQDN（例如 `keep.example.com`）
 > * `<gitlab-host>`           – 您的 GitLab 实例的 URL（例如 `gitlab.example.com`）
 > * `<registry-host>`         – 存储镜像的容器注册表（如果使用公共镜像则省略）
 > * Kubernetes 命名空间 **`keep`** – 如果您喜欢其他命名空间，可以随意在任何地方更改。
@@ -17,7 +17,7 @@ title: "示例：OAuth2‑Proxy + Keep + GitLab SSO"
 
 | 内容 | 原因 |
 | ------------------------------------------- | ----------------------------------------------------- |
-| Kubernetes 集群和 `keep` 命名空间 | Keep、oauth2‑proxy 和服务所在的位置 |
+| Kubernetes 集群和 `keep` 命名空间 | 更夫、oauth2‑proxy 和服务所在的位置 |
 | **ingress‑nginx**（或兼容） | 提供 oauth2‑proxy 使用的 `auth_request` 功能 |
 | GitLab 15+ 在 `https://<gitlab-host>` | OpenID‑Connect 发行者 |
 | Helm 3.x 和离线 charts/镜像（可选） | 如果您的集群没有互联网出口 |
@@ -119,7 +119,7 @@ helm upgrade --install oauth2-proxy oauth2-proxy/oauth2-proxy \
 
 ---
 
-## 5. 修补（或创建）Keep 的 Ingress 资源
+## 5. 修补（或创建）更夫的 Ingress 资源
 
 添加**三个**注解，以便 ingress‑nginx 将 auth 委托给 Service：
 
@@ -132,11 +132,11 @@ global:
       nginx.ingress.kubernetes.io/auth-response-headers: "authorization,x-auth-request-user,x-auth-request-email,x-forwarded-user,x-forwarded-email,x-forwarded-groups"
 ```
 
-重新部署 Keep（或手动修补 Ingress）。
+重新部署更夫（或手动修补 Ingress）。
 
 ---
 
-## 6. Keep 的环境变量
+## 6. 更夫的环境变量
 
 ```yaml
 backend:
@@ -200,7 +200,7 @@ curl -I --cookie "keep-dev=<COOKIE>" \
 
 浏览器冒烟测试：
 
-* `https://<keep-host>` → 重定向到 GitLab → 登录 → 返回 Keep。
+* `https://<keep-host>` → 重定向到 GitLab → 登录 → 返回更夫。
 * DevTools ▸ Network → `/api/auth/session` 返回 **200**。
 
 ---

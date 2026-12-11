@@ -25,7 +25,7 @@ describe("V2ActionSchema", () => {
             customfield_10201: "Critical",
           },
           description:
-            '"This ticket was created by Keep.\nPlease check the alert details below:\n{code:json} {{ alert }} {code}"\n',
+            '"This ticket was created by Gengfu.\nPlease check the alert details below:\n{code:json} {{ alert }} {code}"\n',
           enrich_alert: [
             {
               key: "ticket_type",
@@ -42,7 +42,7 @@ describe("V2ActionSchema", () => {
           ],
           issuetype: "Task",
           summary:
-            "{{ alert.name }} - {{ alert.description }} (created by Keep)",
+            "{{ alert.name }} - {{ alert.description }} (created by Gengfu)",
         },
         stepParams: ["ticket_id", "board_id", "kwargs"],
         actionParams: [

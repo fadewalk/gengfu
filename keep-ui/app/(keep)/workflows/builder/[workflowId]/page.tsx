@@ -28,6 +28,6 @@ export default async function PageWithId(props: {
 }
 
 export const metadata: Metadata = {
-  title: "Keep - Workflow Builder",
+  title: "更夫 - 工作流编排",
   description: "Build workflows with a UI builder.",
 };

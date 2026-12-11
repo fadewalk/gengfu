@@ -9,6 +9,6 @@ export default async function Page(props: {
 }
 
 export const metadata = {
-  title: "Keep - 集成",
-  description: "连接集成到 Keep，让告警更智能。",
+  title: "更夫 - 集成",
+  description: "连接集成到更夫，让告警更智能。",
 };

@@ -75,11 +75,11 @@ Provider 使用以下层级识别服务：
 
 ## Google Kubernetes Engine 特定说明
 
-如果您使用的是 GKE 集群，则无法将 Keep 直接连接到 Google 托管的 hubble-relay，因为：
+如果您使用的是 GKE 集群，则无法将更夫直接连接到 Google 托管的 hubble-relay，因为：
 - hubble-relay 仅在安全模式下运行。
 - hubble-relay 需要客户端证书身份验证。
 
-但是，Keep 目前不支持这些功能。
+但是，更夫目前不支持这些功能。
 
 作为一种变通方法，您可以添加一个 NGINX Pod，监听明文 HTTP 端口并使用 hubble-relay 证书将请求代理到 hubble-relay 安全端口。
 
@@ -209,4 +209,4 @@ spec:
       targetPort: 80
 ```
 
-现在您可以使用 `hubble-relay-insecure.gke-managed-dpv2-observability:80` 地址添加 Cilium provider 来连接带有 Google 托管 hubble-relay 的 Keep。
+现在您可以使用 `hubble-relay-insecure.gke-managed-dpv2-observability:80` 地址添加 Cilium provider 来连接带有 Google 托管 hubble-relay 的更夫。

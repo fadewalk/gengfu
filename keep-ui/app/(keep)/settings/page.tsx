@@ -11,6 +11,6 @@ export default function Page() {
 }
 
 export const metadata = {
-  title: "Keep - Settings",
-  description: "Configure your Keep.",
+  title: "更夫 - 设置",
+  description: "配置你的更夫。",
 };

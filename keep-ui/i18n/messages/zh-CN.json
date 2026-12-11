@@ -85,7 +85,7 @@
       "messages": {
         "deleteConfirm": "此操作不可撤销。这将永久删除 API 密钥，使用此密钥的后续请求将失败。",
         "regenerateConfirm": "此操作不可撤销。这将撤销密钥并生成新密钥。使用此密钥的后续请求将失败。请确保更新使用此密钥的应用程序。",
-        "creationDisabled": "Keep 运行在 NO_AUTH 模式下，无法创建 API 密钥。",
+        "creationDisabled": "更夫运行在 NO_AUTH 模式下，无法创建 API 密钥。",
         "createFailed": "创建 API 密钥失败",
         "managementDisabledWith": "API 密钥管理已禁用。更多信息请查看文档。"
       },
@@ -404,13 +404,13 @@
         "learnMore": "了解更多去重规则",
         "editingProvisioned": "编辑预配置规则",
         "editingProvisionedDescription": "不允许编辑预配置的去重规则。请联系系统管理员了解更多信息。",
-        "fullDeduplicationTooltip": "1. 完全去重：如果事件相同（不包括'忽略字段'），Keep 将丢弃重复事件。2. 部分去重（默认）：使用指定字段关联告警。例如，具有相同 'service' 和 'env' 字段的两个告警将被去重为一个。",
+        "fullDeduplicationTooltip": "1. 完全去重：如果事件相同（不包括'忽略字段'），更夫将丢弃重复事件。2. 部分去重（默认）：使用指定字段关联告警。例如，具有相同 'service' 和 'env' 字段的两个告警将被去重为一个。",
         "provider": "集成",
         "descriptionRequired": "描述为必填项",
         "activeHint": "此页面将在第一个告警注册后激活。"
       },
       "form": {
-        "keepProvider": "Keep",
+        "keepProvider": "更夫",
         "addRule": "添加去重规则",
         "editRule": "编辑 {name}",
         "defaultRuleBadge": "默认",
@@ -430,7 +430,7 @@
         "fingerprintFields": "用于指纹的字段",
         "fingerprintFieldsTooltip": "指纹字段用于识别和分组相似告警。选择能唯一标识告警类型的字段，如 'service'、'error_type' 或 'affected_component'。",
         "fullDeduplication": "完全去重",
-        "fullDeduplicationTooltip": "1. 完全去重：如果事件相同（不包括'忽略字段'），Keep 将丢弃重复事件。2. 部分去重（默认）：使用指定字段关联告警。例如，具有相同 'service' 和 'env' 字段的两个告警将被去重为一个。",
+        "fullDeduplicationTooltip": "1. 完全去重：如果事件相同（不包括'忽略字段'），更夫将丢弃重复事件。2. 部分去重（默认）：使用指定字段关联告警。例如，具有相同 'service' 和 'env' 字段的两个告警将被去重为一个。",
         "ignoreFields": "忽略字段",
         "noOptions": "无选项",
         "chooseProviderFirst": "请先选择集成以查看可用字段",
@@ -695,7 +695,7 @@
       "thresholdRequired": "阈值为必填项",
       "correlationName": "关联名称",
       "namePlaceholder": "关联规则名称",
-      "appendIncidentTooltip": "当第一个告警到达时，Keep 计算时间跨度。在此时间范围内的任何新告警将关联到同一事件。时间跨度不能超过 90 天。",
+      "appendIncidentTooltip": "当第一个告警到达时，更夫计算时间跨度。在此时间范围内的任何新告警将关联到同一事件。时间跨度不能超过 90 天。",
       "noAssignment": "不分配",
       "autoAssignToUser": "自动分配用户",
       "multiLevelCorrelation": "多级关联",
@@ -709,7 +709,7 @@
       "appendIncident": "如果告警之间的延迟低于此值，则追加到同一事件",
       "groupByTooltip": "属性用于区分不同事件。例如，按 'host' 分组会将 hostX 和 hostY 的告警关联到不同事件。没有告警无法计算属性。",
       "incidentPrefixRequired": "事件前缀为必填项",
-      "incidentNameTemplatePlaceholder": "使用 Keep 表达式创建事件名称，例如：'Incident on hosts '{' alert.host }' 将创建类似 'Incident on hosts host1, host2' 的事件名称。默认使用关联规则名称。",
+      "incidentNameTemplatePlaceholder": "使用更夫表达式创建事件名称，例如：'Incident on hosts '{' alert.host }' 将创建类似 'Incident on hosts host1, host2' 的事件名称。默认使用关联规则名称。",
       "allConditionsMet": "满足所有条件",
       "firstAlertResolved": "首个告警恢复",
       "incidentNameTemplate": "事件名称模板",
@@ -932,10 +932,10 @@
       "noProviders": "未找到集成"
     },
     "tiles": {
-      "linkedTooltip": "向 Keep 发送告警但未安装的集成。"
+      "linkedTooltip": "向更夫发送告警但未安装的集成。"
     },
     "layout": {
-      "subtitle": "连接监控服务让 Keep 接收告警，并集成其他服务来自动化工作流。",
+      "subtitle": "连接监控服务让更夫接收告警，并集成其他服务来自动化工作流。",
       "title": "集成"
     },
     "categories": {
@@ -993,7 +993,7 @@
       "installFailed": "安装失败",
       "scopesRequired": "需要验证作用域",
       "useSavedCredentials": "使用已保存的凭据",
-      "webhookDisabledNoExternalUrl": "Webhook 安装已禁用，因为 Keep 未配置外部 URL。",
+      "webhookDisabledNoExternalUrl": "Webhook 安装已禁用，因为更夫未配置外部 URL。",
       "clickToLearnMore": "点击了解更多"
     },
     "connectionProblem": "连接问题",
@@ -1004,7 +1004,7 @@
       "connectionFailed": "连接失败"
     },
     "pullingEnabled": "启用拉取",
-    "pullingTooltip": "是否让 Keep 定期自动从集成中拉取告警",
+    "pullingTooltip": "是否让更夫定期自动从集成中拉取告警",
     "needHelp": "需要帮助？请查看",
     "providerDocumentation": "集成文档",
     "orAskSlackCommunity": "，或在 Slack 社区提问",
@@ -1053,7 +1053,7 @@
       "incident": "事件"
     },
     "deleteConfirm": "确定要删除此集成吗？",
-    "webhookDisabled": "由于 Keep 无法从互联网访问，Webhook 功能已禁用。",
+    "webhookDisabled": "由于更夫无法从互联网访问，Webhook 功能已禁用。",
     "webhookDisabledReadDocs": "阅读文档",
     "webhookDisabledLearnMore": "了解如何启用。",
     "installFailed": "安装集成失败：",
@@ -1061,7 +1061,7 @@
     "readOnlyMode": "当前为只读模式",
     "providerAlreadyExists": "名为 {name} 的集成已存在",
     "scopesInvalid": "{type} 的权限范围无效：{details}",
-    "webhookTooltip": "是否将 Keep 作为 Webhook 集成安装到 {type} 中。这将允许 Keep 异步接收来自 {type} 的告警。请注意，这将在 {type} 中安装一个新的集成，并略微修改您的监控/通知策略以包含 Keep。",
+    "webhookTooltip": "是否将更夫作为 Webhook 集成安装到 {type} 中。这将允许更夫异步接收来自 {type} 的告警。请注意，这将在 {type} 中安装一个新的集成，并略微修改您的监控/通知策略以包含更夫。",
     "error": "错误：",
     "validation": {
       "invalidPort": "端口号无效",
@@ -1425,7 +1425,7 @@
     "contactUs": "如需帮助，请联系我们",
     "slack": "Slack",
     "goBack": "返回",
-    "logoAlt": "Keep 标志"
+    "logoAlt": "更夫标志"
   },
   "smtp": {
     "toEmail": "收件人：",
@@ -1448,7 +1448,7 @@
     "password": "密码",
     "hostPlaceholder": "smtp.example.com",
     "noLogs": "暂无日志。",
-    "toEmailDescription": "测试邮箱地址。Keep 将尝试向此地址发送邮件。",
+    "toEmailDescription": "测试邮箱地址。更夫将尝试向此地址发送邮件。",
     "portInvalid": "端口无效",
     "username": "用户名",
     "deleteSuccess": "SMTP 设置删除成功。",
@@ -1623,7 +1623,7 @@
     "theme": {
       "setThemeColors": "设置主题颜色",
       "transparent": "透明",
-      "keep": "Keep",
+      "keep": "更夫",
       "basic": "基础",
       "applyTheme": "应用主题"
     },
@@ -1679,7 +1679,7 @@
       "description": "描述",
       "message": "消息",
       "fingerprint": "指纹",
-      "fingerprintTooltip": "指纹是 Keep 中与告警实例关联的唯一标识符。每个集成声明计算指纹所基于的字段。",
+      "fingerprintTooltip": "指纹是更夫中与告警实例关联的唯一标识符。每个集成声明计算指纹所基于的字段。",
       "fingerprintTooltipLink": "点击此处了解更多。",
       "copyFingerprint": "复制指纹",
       "url": "URL",
@@ -1803,7 +1803,7 @@
     "assignTicket": {
       "addAnotherProvider": "添加其他工单集成",
       "ticketProvider": "工单集成",
-      "ticketProviderTooltip": "从下方列表选择一个工单集成，Keep 将使用所选集成和工单链接来富化您的告警。",
+      "ticketProviderTooltip": "从下方列表选择一个工单集成，更夫将使用所选集成和工单链接来富化您的告警。",
       "providerRequired": "请选择集成",
       "ticketUrl": "工单链接",
       "ticketUrlPlaceholder": "工单链接",
@@ -1830,11 +1830,11 @@
       "createIncidentsButton": "创建事件",
       "generateButton": "使用 AI 生成事件建议",
       "alertLimitTitle": "告警数量限制",
-      "alertLimitMessage": "您选择了 {count} 条告警。Keep 目前每次最多支持 50 条告警，仅处理前 50 条。",
+      "alertLimitMessage": "您选择了 {count} 条告警。更夫目前每次最多支持 50 条告警，仅处理前 50 条。",
       "aiAnalysisTitle": "AI 分析",
       "aiAnalysisMessage": "AI 将分析 {count} 条告警并建议事件分组。",
       "errorTitle": "错误",
-      "errorNotInitialized": "Keep 后端未初始化 AI 模型。请查看文档了解如何启用。",
+      "errorNotInitialized": "更夫后端未初始化 AI 模型。请查看文档了解如何启用。",
       "errorFailed": "使用 AI 创建事件建议失败",
       "errorUnexpected": "发生意外错误，请重试。",
       "errorCreateFailed": "创建事件失败",
@@ -2097,7 +2097,7 @@
     },
     "predictions": {
       "title": "事件预测",
-      "description": "由 Keep AI 和关联规则预测的可能问题"
+      "description": "由更夫 AI 和关联规则预测的可能问题"
     },
     "notFoundPage": "未找到事件",
     "notFoundHelp": "您访问的事件不存在。",
@@ -2266,9 +2266,9 @@
       "goToGenericWebhook": "前往通用 Webhook",
       "goToSMTPSettings": "前往 SMTP 设置",
       "goToAPIKey": "前往 API 密钥",
-      "keepDocs": "Keep 文档",
-      "keepSourceCode": "Keep 源代码",
-      "keepTwitter": "Keep Twitter",
+      "keepDocs": "更夫文档",
+      "keepSourceCode": "更夫源代码",
+      "keepTwitter": "更夫 Twitter",
       "nothingFound": "未找到结果",
       "switchTenant": "切换租户"
     },
@@ -2347,7 +2347,7 @@
     "title": "集成",
     "resultsModal": {
       "everythingOk": "一切正常",
-      "signUpToKeep": "注册 Keep",
+      "signUpToKeep": "注册更夫",
       "actionable": "可操作",
       "spammyMessage": "抱歉，您的告警看起来比较垃圾",
       "timestamp": "时间戳",
@@ -2369,7 +2369,7 @@
     "unusedRules": "您的 {unused} / {total} 条告警规则未使用",
     "notCovered": "您的服务未被覆盖。以下服务缺少告警：",
     "improveObservability": "想要提高可观测性？",
-    "signUpToKeep": "注册 Keep"
+    "signUpToKeep": "注册更夫"
   },
   "rolesSidebar": {
     "errorWhileAdding": "添加角色时出错",
@@ -2705,11 +2705,11 @@
       "supportedFormats": "仅支持 .yml 和 .yaml 文件",
       "orPasteYaml": "或粘贴 YAML 定义：",
       "load": "加载",
-      "orTryExamples": "或尝试 Keep 示例：",
+      "orTryExamples": "或尝试更夫示例：",
       "slackExample": "为每个告警或手动发送 Slack 消息",
       "sqlExample": "运行 SQL 查询并将结果作为 Slack 消息发送",
       "moreExamplesAt": "更多示例请访问",
-      "githubRepo": "Keep GitHub 仓库"
+      "githubRepo": "更夫 GitHub 仓库"
     },
     "searchPlaceholder": "搜索工作流",
     "breadcrumbs": {
@@ -2760,11 +2760,11 @@
     },
     "syncStatus": {
       "justNow": "刚刚",
-      "savedToKeep": "已保存到 Keep",
+      "savedToKeep": "已保存到更夫",
       "notSaved": "未保存",
       "revision": "版本",
       "saved": "保存于",
-      "toKeep": "到 Keep",
+      "toKeep": "到更夫",
       "changesNotSaved": "更改未保存"
     },
     "manualRun": {

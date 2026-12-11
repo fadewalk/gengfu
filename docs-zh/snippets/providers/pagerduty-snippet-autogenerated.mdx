@@ -6,7 +6,7 @@ Do not edit it manually, as it will be overwritten */}
 - **routing_key**: 路由密钥（集成或规则集密钥）（必需：False，敏感：False）
 - **api_key**: API 密钥（用户或团队 API 密钥）（必需：False，敏感：True）
 - **oauth_data**: 用于 OAuth 流程（必需：False，敏感：True）
-- **service_id**: 服务 ID（如果提供，Keep 将仅在此服务上操作）（必需：False，敏感：False）
+- **service_id**: 服务 ID（如果提供，更夫将仅在此服务上操作）（必需：False，敏感：False）
 
 某些范围可能需要才能通过提供商执行特定操作或查询。以下是相关范围及其用例的摘要：
 - **incidents_read**: 读取事件数据。（强制）
@@ -66,4 +66,4 @@ actions:
 
 
 ## 拓扑
-此提供商向 Keep 拉取[拓扑](/overview/servicetopology)。可用于[关联](/overview/correlation-topology)和[映射](/overview/enrichment/mapping#mapping-with-topology-data)，并作为[警报](/alerts/sidebar#7-alert-topology-view)和[事件](/overview#17-incident-topology)的上下文。
+此提供商向更夫拉取[拓扑](/overview/servicetopology)。可用于[关联](/overview/correlation-topology)和[映射](/overview/enrichment/mapping#mapping-with-topology-data)，并作为[警报](/alerts/sidebar#7-alert-topology-view)和[事件](/overview#17-incident-topology)的上下文。

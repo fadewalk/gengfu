@@ -1,8 +1,8 @@
 ---
-title: "使用 Github Action 同步 Keep 工作流"
+title: "使用 Github Action 同步更夫工作流"
 ---
 
-本文档提供了关于如何在 GitHub Actions 工作流中使用 Keep CLI 来同步和管理 Keep 工作流的详细指南。此设置自动化了将工作流上传到 Keep 的过程，使维护和更新工作流变得更加容易。
+本文档提供了关于如何在 GitHub Actions 工作流中使用更夫 CLI 来同步和管理更夫工作流的详细指南。此设置自动化了将工作流上传到更夫的过程，使维护和更新工作流变得更加容易。
 
 
 
@@ -12,13 +12,13 @@ title: "使用 Github Action 同步 Keep 工作流"
 要在您的仓库中设置此工作流：
 
 - 将工作流 YAML 文件添加到仓库的 `.github/workflows/` 目录下。
-- 如果您还没有设置，请在仓库设置中将您的 Keep API 密钥和 URL 设置为 secrets。
+- 如果您还没有设置，请在仓库设置中将您的更夫 API 密钥和 URL 设置为 secrets。
 - 在指定目录中对工作流进行更改，或通过 GitHub UI 手动触发工作流。
-- 将 'example/workflows/**' 更改为您存储 Keep 工作流的目录。
+- 将 'example/workflows/**' 更改为您存储更夫工作流的目录。
 
 
 ### GitHub Action 工作流
-此 GitHub Actions 工作流在有更改时自动将工作流从指定目录同步到 Keep。它还支持使用可选参数手动触发。
+此 GitHub Actions 工作流在有更改时自动将工作流从指定目录同步到更夫。它还支持使用可选参数手动触发。
 
 ```yaml
 # 一个从目录同步 Keep 工作流的工作流

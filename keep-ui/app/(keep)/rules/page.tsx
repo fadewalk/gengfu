@@ -6,6 +6,6 @@ export default function Page() {
 }
 
 export const metadata = {
-  title: "Keep - Correlation rules",
+  title: "更夫 - 关联规则",
   description: "Create correlation rules to group alerts into incidents",
 };

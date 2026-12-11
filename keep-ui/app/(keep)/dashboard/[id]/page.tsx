@@ -6,6 +6,6 @@ export default function Page() {
 }
 
 export const metadata = {
-  title: "Keep - Dashboards",
+  title: "更夫 - 仪表盘",
   description: "Single pane of glass for all your alerts.",
 };

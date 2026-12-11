@@ -389,7 +389,7 @@ class WorkflowScheduler:
 
             if RUNNING_IN_CLOUD_RUN:
                 timeout_message += (
-                    "Please contact Keep support for help with this issue."
+                    "Please contact Gengfu support for help with this issue."
                 )
             else:
                 timeout_message += (
@@ -452,7 +452,7 @@ class WorkflowScheduler:
                         workflow_id=workflow_id,
                         workflow_execution_id=workflow_execution_id,
                         status=WorkflowStatus.PROVIDERS_NOT_CONFIGURED,
-                        error=f"Providers are not configured for workflow {workflow_id}, please configure it so Keep will be able to run it",
+                        error=f"Providers are not configured for workflow {workflow_id}, please configure it so Gengfu will be able to run it",
                     )
                     continue
                 except Exception as e:

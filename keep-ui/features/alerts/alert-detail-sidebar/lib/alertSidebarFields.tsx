@@ -148,7 +148,7 @@ export const alertSidebarFieldsConfig: Record<
           <Tooltip
             content={
               <>
-                {t?.("alerts.fields.fingerprintTooltip") ?? "Fingerprints are unique identifiers associated with alert instances in Keep. Each provider declares the fields fingerprints are calculated based on."}{" "}
+                {t?.("alerts.fields.fingerprintTooltip") ?? "Fingerprints are unique identifiers associated with alert instances in Gengfu. Each provider declares the fields fingerprints are calculated based on."}{" "}
                 <Link
                   href={`${
                     config?.KEEP_DOCS_URL || "https://docs.keephq.dev"

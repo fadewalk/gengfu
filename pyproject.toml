@@ -1,8 +1,8 @@
 [tool.poetry]
-name = "keep"
-version = "0.54.3"
-description = "Alerting. for developers, by developers."
-authors = ["Keep Alerting LTD"]
+name = "gengfu"
+version = "0.1.7"
+description = "更夫：面向中国企业场景的 AIOps 告警聚合与事件管理平台（基于 keephq/keep）"
+authors = ["Gengfu Contributors", "Keep Alerting LTD"]
 packages = [{include = "keep"}]
 
 [tool.poetry.dependencies]
@@ -126,6 +126,7 @@ build-backend = "poetry.core.masonry.api"
 
 [tool.poetry.scripts]
 keep = "keep.cli.cli:cli"
+gengfu = "keep.cli.cli:cli"
 
 [tool.ruff]
 required-version = "0.11.4"

@@ -23,7 +23,7 @@ export default function NotFound() {
           {t("notFound.slack")}
         </Link>
       </Subtitle>
-      <Image src="/keep.svg" alt="Keep" width={150} height={150} />
+      <Image src="/keep.svg" alt="更夫" width={150} height={150} />
       <Button
         onClick={() => {
           router.back();

@@ -1,10 +1,10 @@
 # Okta 集成指南
 
-本指南提供了关于 Keep 中 Okta 集成的综合信息，包括配置、部署、维护和测试。
+本指南提供了关于更夫中 Okta 集成的综合信息，包括配置、部署、维护和测试。
 
 ## 概述
 
-Keep 支持将 Okta 作为认证提供商，实现：
+更夫支持将 Okta 作为认证提供商，实现：
 - 通过 Okta 实现单一登录 (SSO)
 - 使用 JWKS 进行 JWT 令牌验证
 - 通过 Okta 进行用户和组管理
@@ -48,7 +48,7 @@ Keep 支持将 Okta 作为认证提供商，实现：
 
 ### 应用程序设置
 
-1. **名称**：输入您应用程序的名称（例如"Keep"）
+1. **名称**：输入您应用程序的名称（例如"更夫"）
 2. **授权类型**：选择授权代码
 3. **登录重定向 URI**：输入您应用程序的回调 URL，例如 `https://your-keep-domain.com/api/auth/callback/okta`
 4. **注销重定向 URI**：输入您应用程序的注销 URL，例如 `https://your-keep-domain.com/signin`
@@ -61,7 +61,7 @@ Keep 支持将 Okta 作为认证提供商，实现：
 1. 导航到 **安全性** > **API**
 2. 选择 **令牌** 选项卡
 3. 点击 **创建令牌**
-4. 命名您的令牌（例如"Keep Integration"）
+4. 命名您的令牌（例如"更夫 Integration"）
 5. 复制生成的令牌值（这将是您的 `OKTA_API_TOKEN`）
 
 ### 配置 OIDC 声明（可选但推荐）
@@ -70,8 +70,8 @@ Keep 支持将 Okta 作为认证提供商，实现：
 2. 转到 **登录** 选项卡
 3. 在 **OpenID Connect ID 令牌** 下，点击 **编辑**
 4. 添加自定义声明：
-   - `keep_tenant_id`：Keep 中的租户 ID
-   - `keep_role`：用户在 Keep 中的角色
+   - `keep_tenant_id`：更夫中的租户 ID
+   - `keep_role`：用户在更夫中的角色
 
 ## 部署说明
 
@@ -109,31 +109,31 @@ OKTA_DOMAIN=your-company.okta.com
 
 ### 用户
 
-系统自动将 Okta 用户映射到 Keep 用户。关键映射：
+系统自动将 Okta 用户映射到更夫用户。关键映射：
 
-- Okta 电子邮件 → Keep 电子邮件
-- Okta 名字 → Keep 名称
-- Okta 组 → Keep 组
-- 自定义声明 `keep_role` → Keep 角色（如果未指定，默认为"user"）
+- Okta 电子邮件 → 更夫电子邮件
+- Okta 名字 → 更夫名称
+- Okta 组 → 更夫组
+- 自定义声明 `keep_role` → 更夫角色（如果未指定，默认为"user"）
 
 ### 组
 
-Okta 中的组与 Keep 同步。以 `keep_` 为前缀的组被视为角色。
+Okta 中的组与更夫同步。以 `keep_` 为前缀的组被视为角色。
 
 ### 角色
 
 角色被实现为带有前缀 `keep_` 的 Okta 组。例如：
-- `keep_admin` → Keep 中的管理员角色
-- `keep_user` → Keep 中的用户角色
+- `keep_admin` → 更夫中的管理员角色
+- `keep_user` → 更夫中的用户角色
 
 ## 认证流程
 
-1. 用户访问 Keep 应用程序
+1. 用户访问更夫应用程序
 2. 用户被重定向到 Okta 登录页面
 3. 成功认证后，Okta 返回 ID 令牌和访问令牌
-4. Keep 使用 Okta 的 JWKS 端点验证令牌
-5. Keep 从令牌中提取用户信息和权限
-6. 令牌过期时，Keep 自动使用刷新令牌刷新令牌
+4. 更夫使用 Okta 的 JWKS 端点验证令牌
+5. 更夫从令牌中提取用户信息和权限
+6. 令牌过期时，更夫自动使用刷新令牌刷新令牌
 
 ## 令牌刷新
 
@@ -273,7 +273,7 @@ Okta 中的组与 Keep 同步。以 `keep_` 为前缀的组被视为角色。
    - 允许特定于租户的授权服务器
 
 3. **自定义范围处理**：
-   - 更好地将 Okta 范围与 Keep 权限集成
+   - 更好地将 Okta 范围与更夫权限集成
 
 ## 支持和资源
 

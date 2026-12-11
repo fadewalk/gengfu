@@ -6,6 +6,6 @@ export default function Page() {
 }
 
 export const metadata = {
-  title: "Keep - Deduplication Rules",
+  title: "更夫 - 去重规则",
   description: "Set up rules to deduplicate similar alerts",
 };

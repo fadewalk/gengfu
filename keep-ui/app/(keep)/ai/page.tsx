@@ -6,7 +6,7 @@ export default function Page() {
 }
 
 export const metadata = {
-  title: "Keep - AI Correlation",
+  title: "更夫 - AI 关联",
   description:
     "Correlate Alerts and Incidents with AI to identify patterns and trends.",
 };

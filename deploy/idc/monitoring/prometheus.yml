@@ -31,9 +31,9 @@ scrape_configs:
     scrape_interval: 10s
     metrics_path: /metrics
     static_configs:
-      - targets: ['keep-backend:8080']
+      - targets: ['gengfu-backend:8080']
         labels:
-          instance: 'keep-backend'
+          instance: 'gengfu-backend'
           service: 'keep-api'
           env: 'production'
 

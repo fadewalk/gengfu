@@ -856,7 +856,7 @@ def process_event(
             error_msg = stacktrace
         # if this is a bug in the code, we don't want the user to see the stacktrace
         else:
-            error_msg = "Error processing event, contact Keep team for more information"
+            error_msg = "Error processing event, contact Gengfu team for more information"
 
         logger.exception(
             "Error processing event",

@@ -24,7 +24,7 @@ export default async function RootLayout({
             <div className="flex flex-col items-center gap-6">
               <div className="flex items-center gap-3">
                 <Text className="text-3xl font-bold text-orange-500">
-                  Keep
+                  更夫
                 </Text>
               </div>
               <Card

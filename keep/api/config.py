@@ -46,7 +46,7 @@ def provision_resources():
 
 def on_starting(server=None):
     """This function is called by the gunicorn server when it starts"""
-    logger.info("Keep server starting")
+    logger.info("Gengfu server starting")
 
     migrate_db()
 
@@ -102,7 +102,7 @@ def on_starting(server=None):
         logger.info(f"ngrok tunnel: {public_url}")
         os.environ["KEEP_API_URL"] = public_url
 
-    logger.info("Keep server started")
+    logger.info("Gengfu server started")
 
 
 def post_worker_init(worker):

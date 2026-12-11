@@ -6,7 +6,7 @@ export default function Page() {
 }
 
 export const metadata = {
-  title: "Keep - Maintenance Rules Management",
+  title: "更夫 - 维护窗口管理",
   description:
     "Manage maintenance windows to ignore alerts during scheduled downtimes.",
 };

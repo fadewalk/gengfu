@@ -342,7 +342,7 @@ def create_app():
 
     # Simple FastAPI app that just returns a status message
     app = FastAPI(
-        title="Keep ARQ Worker",
+        title="Gengfu ARQ Worker",
         description="Rest API powering https://platform.keephq.dev and friends 🏄‍♀️",
     )
 

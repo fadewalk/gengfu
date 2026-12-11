@@ -668,7 +668,7 @@ const ProviderForm = ({
                   variant="simple"
                   color="gray"
                   size="sm"
-                  tooltip={`Whether Keep should try to pull alerts automatically from the provider once in a while`}
+                  tooltip={`Whether Gengfu should try to pull alerts automatically from the provider once in a while`}
                 />
               </label>
             </div>

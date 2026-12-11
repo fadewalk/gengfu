@@ -17,5 +17,5 @@ export default async function WorkflowExecutionPage(props: {
 }
 
 export const metadata: Metadata = {
-  title: "Keep - Workflow Execution Results",
+  title: "更夫 - 工作流执行结果",
 };

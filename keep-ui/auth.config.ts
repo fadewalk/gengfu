@@ -192,7 +192,7 @@ const baseProviderConfigs = {
       async authorize(credentials): Promise<User> {
         // Extract tenantId from callbackUrl if present
         let tenantId = NoAuthTenant;
-        let name = "Keep";
+        let name = "更夫";
 
         if (
           credentials &&
@@ -221,11 +221,11 @@ const baseProviderConfigs = {
           tenantIds: [
             {
               tenant_id: "keep",
-              tenant_name: "Tenant of Keep (tenant_id: keep)",
+              tenant_name: "更夫示例租户（tenant_id: keep）",
             },
             {
               tenant_id: "keep2",
-              tenant_name: "Tenant of another Keep (tenant_id: keep2)",
+              tenant_name: "另一个更夫租户（tenant_id: keep2）",
             },
           ],
           tenantId: tenantId,

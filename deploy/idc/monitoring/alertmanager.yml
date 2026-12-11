@@ -47,6 +47,6 @@ inhibit_rules:
 receivers:
   - name: 'keep-webhook'
     webhook_configs:
-      - url: 'http://keep-backend:8080/alerts/event/prometheus?api_key=7f664d70-4513-4288-a2f5-c91a475979b4'
+      - url: 'http://gengfu-backend:8080/alerts/event/prometheus?api_key=7f664d70-4513-4288-a2f5-c91a475979b4'
         send_resolved: true
         max_alerts: 100

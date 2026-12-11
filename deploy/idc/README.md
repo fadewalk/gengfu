@@ -45,8 +45,8 @@ git clone <repo_url> keep && cd keep
 docker compose -f deploy/idc/docker-compose.yml build
 
 # 导出镜像为 tar 文件
-docker save keep-idc-keep-frontend:latest -o keep-frontend.tar
-docker save keep-idc-keep-backend:latest -o keep-backend.tar
+docker save keep-idc-gengfu-frontend:latest -o gengfu-frontend.tar
+docker save keep-idc-gengfu-backend:latest -o gengfu-backend.tar
 docker pull quay.io/soketi/soketi:1.4-16-debian
 docker save quay.io/soketi/soketi:1.4-16-debian -o soketi.tar
 ```
@@ -54,7 +54,7 @@ docker save quay.io/soketi/soketi:1.4-16-debian -o soketi.tar
 ### 3. 传输到 IDC
 
 ```bash
-scp keep-frontend.tar keep-backend.tar soketi.tar user@idc-server:/opt/keep/
+scp gengfu-frontend.tar gengfu-backend.tar soketi.tar user@idc-server:/opt/keep/
 ```
 
 ### 4. IDC 上加载镜像
@@ -62,8 +62,8 @@ scp keep-frontend.tar keep-backend.tar soketi.tar user@idc-server:/opt/keep/
 ```bash
 ssh user@idc-server
 cd /opt/keep
-docker load -i keep-frontend.tar
-docker load -i keep-backend.tar
+docker load -i gengfu-frontend.tar
+docker load -i gengfu-backend.tar
 docker load -i soketi.tar
 ```
 
@@ -162,7 +162,7 @@ curl http://YOUR_IDC_IP:4000/monaco-vs/vs/loader.js
 ### 后端启动失败
 
 ```bash
-docker compose logs keep-backend
+docker compose logs gengfu-backend
 ```
 
 常见问题：

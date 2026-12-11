@@ -24,10 +24,10 @@ Provider 方法是 Provider 公开的除基本 `query` 和 `notify` 功能之外
 
 您可以通过以下方式访问 Provider 方法：
 
-- 通过告警操作菜单访问 Keep 的平台界面
-- Keep 的智能 AI 助手（例如，"获取此告警的跟踪信息"）
-- Keep 的 API
-- Keep 的工作流
+- 通过告警操作菜单访问更夫的平台界面
+- 更夫的智能 AI 助手（例如，"获取此告警的跟踪信息"）
+- 更夫的 API
+- 更夫的工作流
 
 ### 通过 UI
 
@@ -43,7 +43,7 @@ Provider 方法是 Provider 公开的除基本 `query` 和 `notify` 功能之外
 
 ### 通过 AI 助手
 
-Keep 的 AI 助手可以通过理解多个上下文来自动发现和调用 Provider 方法：
+更夫的 AI 助手可以通过理解多个上下文来自动发现和调用 Provider 方法：
 
 <Frame>
   <img src="/images/provider-methods-assistant.png" />
@@ -141,7 +141,7 @@ PROVIDER_METHODS = [
 ]
 ```
 
-注意：`func_params` 字段由 Keep 通过方法签名反射自动填充，因此您不需要手动定义它。
+注意：`func_params` 字段由更夫通过方法签名反射自动填充，因此您不需要手动定义它。
 
 <Warning>
 Provider 方法必须是 Provider 类的实例方法（不是静态方法或类方法）。方法签名会自动检查以生成 UI 表单和参数验证。
@@ -249,7 +249,7 @@ def advanced_query(
 
 ### 自动发现
 
-Keep 自动检查 Provider 类以：
+更夫自动检查 Provider 类以：
 
 1. 发现可用的方法
 2. 提取参数信息
@@ -270,4 +270,4 @@ Keep 自动检查 Provider 类以：
 - 支持的参数类型仅限于基本类型
 - 方法必须是 Provider 类的实例方法
 - 方法通过反射自动发现
-- Keep 根据类型提示验证参数类型
+- 更夫根据类型提示验证参数类型

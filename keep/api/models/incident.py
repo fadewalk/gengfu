@@ -53,7 +53,7 @@ class IncidentDtoIn(BaseModel):
                 {
                     "id": "c2509cb3-6168-4347-b83b-a41da9df2d5b",
                     "name": "Incident name",
-                    "user_summary": "Keep: Incident description",
+                    "user_summary": "更夫：事件描述",
                     "status": "firing",
                 }
             ]

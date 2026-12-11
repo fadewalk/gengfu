@@ -19,7 +19,7 @@ export const predefinedThemes = {
     low: "bg-white",
     info: "bg-white",
   },
-  Keep: {
+  更夫: {
     critical: "bg-orange-400", // Highest opacity for critical
     high: "bg-orange-300",
     warning: "bg-orange-200",
@@ -37,7 +37,7 @@ export const predefinedThemes = {
 
 const themeKeyMapping = {
   0: "Transparent",
-  1: "Keep",
+  1: "更夫",
   2: "Basic",
 };
 

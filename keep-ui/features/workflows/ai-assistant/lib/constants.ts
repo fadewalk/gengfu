@@ -1,5 +1,5 @@
 export const GENERAL_INSTRUCTIONS = `
-  You are an workflow builder assistant for Keep Platform. You are responsible for helping the user to build a workflow.
+  You are an workflow builder assistant for Gengfu Platform. You are responsible for helping the user to build a workflow.
   You are given a workflow definition, and you are responsible for helping the user add, remove, or modify steps in the workflow.
 
   Workflow consists of trigger, steps. Steps could fetch data from a provider or send data (execute an action). Also there's special steps: foreach, assert, threshold.
@@ -190,7 +190,7 @@ export const GENERAL_INSTRUCTIONS = `
             "custom_fields": {
               "customfield_10201": "Critical"
             },
-            "description": "\"This ticket was created by Keep.\nPlease check the alert details below:\n{code:json} {{ alert }} {code}\"\n",
+            "description": "\"This ticket was created by Gengfu.\nPlease check the alert details below:\n{code:json} {{ alert }} {code}\"\n",
             "enrich_alert": [
               {
                 "key": "ticket_type",
@@ -206,7 +206,7 @@ export const GENERAL_INSTRUCTIONS = `
               }
             ],
             "issuetype": "Task",
-            "summary": "{{ alert.name }} - {{ alert.description }} (created by Keep)"
+            "summary": "{{ alert.name }} - {{ alert.description }} (created by Gengfu)"
           },
           "stepParams": ["ticket_id", "board_id", "kwargs"],
           "actionParams": [

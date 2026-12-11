@@ -1447,7 +1447,7 @@ def get_alert_quality(
 
 @router.get(
     "/event/error",
-    description="Get alerts that Keep failed to process",
+    description="Get alerts that Gengfu failed to process",
 )
 def get_error_alerts(
     authenticated_entity: AuthenticatedEntity = Depends(

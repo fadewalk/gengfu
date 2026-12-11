@@ -199,7 +199,7 @@ async def shutdown():
     This runs for every worker on shutdown.
     Read more about lifespan here: https://fastapi.tiangolo.com/advanced/events/#lifespan
     """
-    logger.info("Shutting down Keep")
+    logger.info("Shutting down Gengfu")
     if SCHEDULER:
         logger.info("Stopping the scheduler")
         wf_manager = WorkflowManager.get_instance()
@@ -220,7 +220,7 @@ async def shutdown():
             pass
         logger.info("Consumer stopped successfully")
 
-    logger.info("Keep shutdown complete")
+    logger.info("Gengfu shutdown complete")
 
 
 @asynccontextmanager
@@ -274,7 +274,7 @@ def get_app(
     )
 
     app = FastAPI(
-        title="Keep API",
+        title="更夫 API",
         description="Rest API powering https://platform.keephq.dev and friends 🏄‍♀️",
         version=KEEP_VERSION,
         lifespan=lifespan,
@@ -349,7 +349,7 @@ def get_app(
         provider_images.router, prefix="/provider-images", tags=["provider-images"]
     )
     # if its single tenant with authentication, add signin endpoint
-    logger.info(f"Starting Keep with authentication type: {AUTH_TYPE}")
+    logger.info(f"Starting Gengfu with authentication type: {AUTH_TYPE}")
     # If we run Keep with SINGLE_TENANT auth type, we want to add the signin endpoint
     identity_manager = IdentityManagerFactory.get_identity_manager(
         SINGLE_TENANT_UUID, None, AUTH_TYPE

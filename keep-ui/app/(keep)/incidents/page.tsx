@@ -28,6 +28,6 @@ export default async function Page() {
 }
 
 export const metadata = {
-  title: "Keep - Incidents",
+  title: "更夫 - 事件",
   description: "List of incidents",
 };

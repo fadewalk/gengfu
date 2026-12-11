@@ -11,6 +11,6 @@ export default function Page() {
 }
 
 export const metadata = {
-  title: "Keep - Notifications Hub",
+  title: "更夫 - 通知中心",
   description: "Manage everything related with notifications.",
 };

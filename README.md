@@ -4,7 +4,7 @@
 
 <h1 align="center">更夫 Gengfu</h1>
 
-<h4 align="center">开源的告警聚合与 AI 事件管理平台 · 面向中国企业场景的 Keep 中文发行版</h4>
+<h4 align="center">开源的告警聚合与 AI 事件管理平台 · 基于 Keep 构建，面向中国企业场景</h4>
 
 </br>
 
@@ -43,9 +43,9 @@
 
 ## 为什么做这个项目
 
-上游 [Keep](https://github.com/keephq/keep) 是一款优秀的开源 AIOps 平台：477 个监控/工单/通信集成、声明式工作流引擎、AI 告警关联，这些能力在国内没有同量级的开源替代。但它是围绕海外生态设计的，直接放进国内企业环境，"能跑起来，却用不起来"：
+上游 [Keep](https://github.com/keephq/keep) 是一款优秀的开源 AIOps 平台：130+ 个监控/工单/通信集成、声明式工作流引擎、AI 告警关联，这些能力在国内没有同量级的开源替代。但它是围绕海外生态设计的，直接放进国内企业环境，"能跑起来，却用不起来"：
 
-- **集成断供**：477 个集成里没有钉钉、企业微信、飞书，也没有阿里云/腾讯云监控——国内团队最高频的告警触达渠道一个都没有，只能靠通用 webhook 兜底；
+- **集成断供**：130+ 个集成里没有钉钉、企业微信、飞书，也没有阿里云/腾讯云监控——国内团队最高频的告警触达渠道一个都没有，只能靠通用 webhook 兜底；
 - **默认值不匹配**：界面与 AI 提示词默认英文，AI 后端默认 OpenAI/Anthropic，国产大模型要自己想办法接；
 - **部署假设不同**：认证默认对接 Auth0/Okta 等 SaaS IdP，与国内企业内网环境（LDAP、受限外网）有距离。
 
@@ -88,7 +88,7 @@
 
 ## 与上游 Keep 的关系
 
-本仓库是 [keephq/keep](https://github.com/keephq/keep)（MIT License）的中文发行版。更夫独立演进：按自己的路线图做国内化与二次开发，不向上游回馈 PR；每季度审阅一次上游变更，安全修复与核心 bug 修复按需 cherry-pick 吸收，其余不跟进。MIT 许可证与版权声明完整保留，致谢见文末。
+本仓库是 [keephq/keep](https://github.com/keephq/keep)（MIT License）的中文发行版。更夫独立演进：按自己的路线图做国内化与二次开发，不向上游回馈 PR；每季度审阅一次上游变更，安全修复与核心 bug 修复按需 cherry-pick 吸收，其余不跟进。MIT 许可证与版权声明完整保留，致谢见文末。发行版不包含上游 `keep/ee` 企业版模块（Auth0、Azure AD、Keycloak 认证），仅保留 MIT 许可范围内的能力。
 
 </br>
 
@@ -900,9 +900,9 @@ workflow:
             customfield_10201: "Critical"
           issuetype: "Task"
           # customize the summary
-          summary: "{{ alert.name }} - {{ alert.description }} (created by Keep)"
+          summary: "{{ alert.name }} - {{ alert.description }} (created by Gengfu)"
           description: |
-            "This ticket was created by Keep.
+            "This ticket was created by Gengfu.
             Please check the alert details below:
             {code:json} {{ alert }} {code}"
           # enrich the alerts with more context. from now on, the alert will be assigned with the ticket id, type and url
@@ -946,7 +946,7 @@ docker compose up -d
 
 ## 入门指南（源码开发）
 
-Keep 可在多种环境与配置中运行。最简单的启动方式是使用 Docker Compose。
+更夫可在多种环境与配置中运行。最简单的启动方式是使用 Docker Compose。
 
 ```bash
 cd deploy/docker
@@ -956,3 +956,5 @@ docker compose up -d
 ## 致谢
 
 本项目基于 [Keep](https://github.com/keephq/keep)（MIT License）二次开发，感谢 [KeepHQ](https://github.com/keephq) 团队与开源社区的贡献。上游的持续演进是本项目的地基；更夫独立演进，并定期审阅上游的安全与核心修复，按需吸收。
+
+许可证与商标声明见 [NOTICE](./NOTICE)。

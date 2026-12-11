@@ -26,6 +26,6 @@ export default async function Page() {
 }
 
 export const metadata = {
-  title: "Keep - Workflows",
-  description: "Automate your workflows with Keep.",
+  title: "更夫 - 工作流",
+  description: "用更夫自动化你的工作流。",
 };

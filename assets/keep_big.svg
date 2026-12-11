@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1400" width="1200" height="1400">
+  <rect width="1200" height="1400" rx="80" fill="#0B1220"/>
+  <rect x="48" y="48" width="1104" height="1304" rx="56" fill="none" stroke="#E8A33D" stroke-opacity="0.35" stroke-width="8"/>
+  <circle cx="600" cy="330" r="70" fill="none" stroke="#E8A33D" stroke-width="8"/>
+  <circle cx="600" cy="330" r="26" fill="#E8A33D"/>
+  <text x="600" y="700" text-anchor="middle"
+        font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif"
+        font-weight="700" font-size="300" letter-spacing="30" fill="#F5E9D0">更夫</text>
+  <text x="600" y="880" text-anchor="middle"
+        font-family="Helvetica Neue, Arial, sans-serif"
+        font-size="86" letter-spacing="22" fill="#E8A33D">GENGFU</text>
+  <line x1="390" y1="980" x2="810" y2="980" stroke="#E8A33D" stroke-opacity="0.5" stroke-width="6"/>
+  <text x="600" y="1080" text-anchor="middle"
+        font-family="PingFang SC, Noto Sans CJK SC, Microsoft YaHei, sans-serif"
+        font-size="52" letter-spacing="8" fill="#C9B99A">AIOps 告警与事件管理</text>
+</svg>

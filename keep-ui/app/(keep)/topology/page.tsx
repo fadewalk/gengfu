@@ -7,7 +7,7 @@ import { PageSubtitle, PageTitle } from "@/shared/ui";
 import { getTranslations } from "next-intl/server";
 
 export const metadata = {
-  title: "Keep - Service Topology",
+  title: "更夫 - 服务拓扑",
   description: "See service topology and information about your services",
 };
 

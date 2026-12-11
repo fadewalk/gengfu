@@ -23,7 +23,7 @@ services:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
     networks:
-      - keep-network
+      - gengfu-network
 
   alertmanager:
     image: prom/alertmanager:v0.27.0
@@ -36,7 +36,7 @@ services:
       - "host.docker.internal:host-gateway"
     restart: unless-stopped
     networks:
-      - keep-network
+      - gengfu-network
 
   node-exporter:
     image: prom/node-exporter:v1.8.2
@@ -53,12 +53,12 @@ services:
       - '--path.rootfs=/rootfs'
     restart: unless-stopped
     networks:
-      - keep-network
+      - gengfu-network
 
 volumes:
   idc-prometheus-data:
 
 networks:
-  keep-network:
+  gengfu-network:
     external: true
-    name: idc_keep-network
+    name: idc_gengfu-network

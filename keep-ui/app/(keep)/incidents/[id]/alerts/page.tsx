@@ -23,7 +23,7 @@ export async function generateMetadata(props: PageProps) {
   const incidentDescription =
     incident.user_summary || incident.generated_summary;
   return {
-    title: `Keep — ${incidentName} — Alerts`,
+    title: `更夫 — ${incidentName} — 告警`,
     description: incidentDescription,
   };
 }

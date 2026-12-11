@@ -1,11 +1,11 @@
 ---
 title: "链接的 Provider"
-description: "了解 Keep 中链接的 Provider 与已连接的 Provider"
+description: "了解更夫中链接的 Provider 与已连接的 Provider"
 ---
 
 # 链接的 Provider
 
-在 Keep 中，Provider 可以是"已连接的"或"链接的"。理解两者之间的区别对于正确的告警路由和管理非常重要。
+在更夫中，Provider 可以是"已连接的"或"链接的"。理解两者之间的区别对于正确的告警路由和管理非常重要。
 
 <Frame>
   <img src="/images/linked-providers.png" />
@@ -13,16 +13,16 @@ description: "了解 Keep 中链接的 Provider 与已连接的 Provider"
 
 ## 已连接 vs 链接的 Provider
 
-- **已连接的 Provider**：这些是已通过 UI 或 API 在 Keep 中明确配置的 Provider。它们具有完整的 Provider 配置和身份验证详细信息。
+- **已连接的 Provider**：这些是已通过 UI 或 API 在更夫中明确配置的 Provider。它们具有完整的 Provider 配置和身份验证详细信息。
 
-- **链接的 Provider**：这些是发送告警到 Keep 但未明确连接的 Provider。当 Keep 通过 webhooks 或推送机制接收来自它们的告警时，它们会自动出现。
+- **链接的 Provider**：这些是发送告警到更夫但未明确连接的 Provider。当更夫通过 webhooks 或推送机制接收来自它们的告警时，它们会自动出现。
 
 ## 链接的工作原理
 
-当 Keep 从未连接的 Provider（如 Prometheus 推送告警）接收告警时，它会自动创建一个"链接的"Provider 条目。这允许您：
+当更夫从未连接的 Provider（如 Prometheus 推送告警）接收告警时，它会自动创建一个"链接的"Provider 条目。这允许您：
 
 - 跟踪哪些系统正在发送告警
-- 查看 Keep 上次接收告警的时间
+- 查看更夫上次接收告警的时间
 - 应用特定于该 Provider 的去重规则
 
 ## 将告警附加到已连接的 Provider

@@ -6,6 +6,6 @@ export default function Page() {
 }
 
 export const metadata = {
-  title: "Keep - Event Mapping",
+  title: "更夫 - 事件映射",
   description: "Add dynamic context to your alerts with mapping",
 };

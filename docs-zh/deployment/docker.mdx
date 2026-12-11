@@ -3,8 +3,8 @@ title: "Docker"
 sidebarTitle: "Docker"
 ---
 
-### 使用 docker-compose 最新镜像启动 Keep
-最简单的启动 Keep 的方式是使用 docker-compose：
+### 使用 docker-compose 最新镜像启动更夫
+最简单的启动更夫的方式是使用 docker-compose：
 ```shell
 curl https://raw.githubusercontent.com/keephq/keep/main/start.sh | sh
 ```
@@ -27,14 +27,14 @@ docker compose up -d
 
 docker-compose.yml 包含 3 个服务：
 - [keep-backend](https://console.cloud.google.com/artifacts/docker/keephq/us-central1/keep/keep-api?project=keephq) - 作为 API 服务器的 fastapi 服务。
-- [keep-frontend](https://console.cloud.google.com/artifacts/docker/keephq/us-central1/keep/keep-ui?project=keephq) - 作为 Keep UI 界面的 nextjs 应用。
+- [keep-frontend](https://console.cloud.google.com/artifacts/docker/keephq/us-central1/keep/keep-ui?project=keephq) - 作为更夫 UI 界面的 nextjs 应用。
 - [keep-websocket-server](https://docs.soketi.app/getting-started/installation/docker) - Soketi（兼容 pusher 的 websocket 服务器）用于实时告警。
 
-### 重新安装 Keep 并选择从头刷新
+### 重新安装更夫并选择从头刷新
 
-`注意：` 此使用上下文将从头开始刷新，Keep 的数据和设置将被擦除。其他在此主机上的容器也会被擦除。因此，在使用以下步骤时请仔细考虑。
+`注意：` 此使用上下文将从头开始刷新，更夫的数据和设置将被擦除。其他在此主机上的容器也会被擦除。因此，在使用以下步骤时请仔细考虑。
 
-对于需要测试许多不同选项的情况，或者只是想使用 docker compose 从头重新安装 Keep 而不花费大量时间，即不重复安装 docker、下载安装程序等步骤...请按照之前的说明运行命令。
+对于需要测试许多不同选项的情况，或者只是想使用 docker compose 从头重新安装更夫而不花费大量时间，即不重复安装 docker、下载安装程序等步骤...请按照之前的说明运行命令。
 
 请按照以下步骤
 

@@ -85,7 +85,7 @@ class MaintenanceWindowsBl:
                     audit = AlertAudit(
                         tenant_id=self.tenant_id,
                         fingerprint=alert.fingerprint,
-                        user_id="Keep",
+                        user_id="Gengfu",
                         action=ActionType.MAINTENANCE.value,
                         description=(
                             f"Alert in maintenance due to rule `{maintenance_rule.name}`"

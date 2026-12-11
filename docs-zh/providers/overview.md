@@ -1,10 +1,10 @@
 # Provider 概述
 
-Provider 是 Keep 的核心组件，允许 Keep 查询数据、发送通知、获取告警或管理第三方工具。
+Provider 是更夫的核心组件，允许更夫查询数据、发送通知、获取告警或管理第三方工具。
 
 这些第三方工具包括但不限于 Datadog、Cloudwatch 和 Sentry，用于数据查询和/或告警管理，以及 Slack、Resend、Twilio 和 PagerDuty 用于通知/事件。
 
-通过利用 Keep Provider，用户能够将 Keep 与他们使用和信任的工具深度集成，为他们提供灵活而强大的方式来轻松地从单一界面管理这些工具。
+通过利用更夫 Provider，用户能够将更夫与他们使用和信任的工具深度集成，为他们提供灵活而强大的方式来轻松地从单一界面管理这些工具。
 
 ## 可用的 Provider
 
@@ -60,7 +60,7 @@ Provider 是 Keep 的核心组件，允许 Keep 查询数据、发送通知、�
 - [Jira On-Prem](/providers/documentation/jira-on-prem-provider)
 - [Jira Cloud](/providers/documentation/jira-provider)
 - [Kafka](/providers/documentation/kafka-provider)
-- [Keep](/providers/documentation/keep-provider)
+- [更夫](/providers/documentation/keep-provider)
 - [Kibana](/providers/documentation/kibana-provider)
 - [Kubernetes](/providers/documentation/kubernetes-provider)
 - [LibreNMS](/providers/documentation/libre_nms-provider)

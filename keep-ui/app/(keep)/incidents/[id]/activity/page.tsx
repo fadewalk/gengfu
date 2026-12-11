@@ -27,7 +27,7 @@ export async function generateMetadata(props: {
   const incident = await getIncidentWithErrorHandling(params.id);
   const incidentName = getIncidentName(incident);
   return {
-    title: `Keep — ${incidentName} — Activity`,
+    title: `更夫 — ${incidentName} — 动态`,
     description: incident.user_summary || incident.generated_summary,
   };
 }

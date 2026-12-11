@@ -2,7 +2,7 @@ title: "Adding a new Provider"
 sidebarTitle: "Adding a New Provider"
 
 
-This guide explains how to create a new provider for Keep. Providers are integrations that allow Keep to interact with external services for alerting, querying data, managing incidents, or building topology maps.
+This guide explains how to create a new provider for Gengfu. Providers are integrations that allow 更夫 to interact with external services for alerting, querying data, managing incidents, or building topology maps.
 
 ## Table of contents
 - [Provider structure](#provider-structure)
@@ -19,7 +19,7 @@ This guide explains how to create a new provider for Keep. Providers are integra
 
 ## Provider structure
 
-Each provider in Keep follows a specific structure:
+Each provider in Gengfu follows a specific structure:
 
 ```
 keep/providers/
@@ -29,7 +29,7 @@ keep/providers/
 ```
 
 **Important Notes:**
-- Keep's ProvidersFactory automatically discovers providers based on the directory naming convention (`*_provider`).
+- 更夫的 ProvidersFactory automatically discovers providers based on the directory naming convention (`*_provider`).
 - You don't need to register them explicitly - just follow the naming pattern.
 - 该 Provider type is automatically extracted from the class name (for example, `ServiceNowProvider` → `servicenow`).
 
@@ -180,7 +180,7 @@ __all__ = ["YourserviceProvider", "YourserviceProviderAuthConfig"]
 Create `docs/providers/documentation/yourservice-provider.mdx` following the documentation template.
 
 <Note>
-Provider configuration fields are automatically documented through auto-generated snippets. Keep generates the snippet files in `docs/snippets/providers/` from the provider's AuthConfig metadata and includes them in the documentation automatically.
+Provider configuration fields are automatically documented through auto-generated snippets. 更夫 generates the snippet files in `docs/snippets/providers/` from the provider's AuthConfig metadata and includes them in the documentation automatically.
 </Note>
 
 ## Provider architecture
@@ -209,7 +209,7 @@ The public methods `notify()` and `query()` wrap the private implementations (`_
 
 ### Provider discovery
 
-Keep automatically discovers providers based on naming conventions:
+更夫 automatically discovers providers based on naming conventions:
 
 - Location: `keep/providers/` directory
 - Directory naming: Must end with `_provider` (for example, `slack_provider`)
@@ -870,7 +870,7 @@ class BaseProvider(metaclass=abc.ABCMeta):
 
 ### Base provider types
 
-Keep supports several base provider types, each with specific capabilities:
+更夫 supports several base provider types, each with specific capabilities:
 
 1. **BaseProvider** (`keep/providers/base/base_provider.py`)
    - Basic provider capabilities
@@ -967,7 +967,7 @@ def status(self) -> dict:
 
 ### Specialized base classes
 
-Keep 提供 specialized base classes for specific provider types:
+更夫提供 specialized base classes for specific provider types:
 
 #### Base topology provider
 
@@ -1118,7 +1118,7 @@ class MyProviderAuthConfig:
 
 #### Field validation
 
-Keep 提供 built-in field validation through custom Pydantic field types:
+更夫提供 built-in field validation through custom Pydantic field types:
 
 | Validation Type | Field Type | Description | 示例 |
 |----------------|------------|-------------|---------|
@@ -1191,7 +1191,7 @@ ssh_port: UrlPort = dataclasses.field(
 - `config_sub_group`: Sub-group name for nested organization
 
 <Note>
-The validation system ensures that configuration values are valid before Keep instantiates the provider. Invalid values are rejected with clear error messages, improving the user experience and preventing runtime errors.
+The validation system ensures that configuration values are valid before 更夫 instantiates the provider. Invalid values are rejected with clear error messages, improving the user experience and preventing runtime errors.
 </Note>
 
 ## Testing your provider
@@ -1382,7 +1382,7 @@ def validate_config(self):
 
 ### 4. Alert formatting
 
-When returning alerts, use Keep's standard format:
+When returning alerts, use 更夫的 standard format:
 
 ```python
 from keep.api.models.alert import AlertDto, AlertSeverity, AlertStatus
@@ -1633,7 +1633,7 @@ class MyProvider(BaseProvider):
 - [ ] Test with provider factory
 - [ ] Handle errors gracefully
 - [ ] Add logging statements
-- [ ] Validate in Keep UI
+- [ ] Validate in Gengfu UI
 - [ ] If supporting webhooks, implement `_format_alert()` static method
 - [ ] If supporting OAuth 2.0, set OAUTH2_URL as class attribute
 - [ ] Consider implementing `validate_scopes()` for scope validation
@@ -1644,6 +1644,6 @@ class MyProvider(BaseProvider):
 - Review existing providers for examples
 - Check the base provider classes for available methods
 - Look at test files for testing patterns
-- Ask in Keep's GitHub discussions or issues
+- Ask in 更夫的 GitHub discussions or issues
 - Review the [Provider Methods documentation](/providers/provider-methods) for advanced capabilities
 - Understand [Linked vs 连接ed Providers](/providers/linked-providers)

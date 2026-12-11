@@ -4,7 +4,7 @@ sidebarTitle: "安装"
 ---
 
 <Tip>
-在 Kubernetes 上安装 Keep 的推荐方式是通过 Helm Chart。<br></br>
+在 Kubernetes 上安装更夫的推荐方式是通过 Helm Chart。<br></br>
 按照这些步骤进行设置。
 </Tip>
 
@@ -17,7 +17,7 @@ sidebarTitle: "安装"
 <Info>
 如果满足以下条件，您可以跳过此步骤：
 1. 您已经安装了 **ingress-nginx**。
-2. 您不需要将 Keep 暴露给互联网/网络。
+2. 您不需要将更夫暴露给互联网/网络。
 </Info>
 
 ### 概述
@@ -25,7 +25,7 @@ ingress 控制器对于管理对 Kubernetes 集群中服务的外部访问至关
 
 
 
-**Keep 与两者配合使用效果最佳** [ingress-nginx](https://github.com/kubernetes/ingress-nginx) **和** [HAProxy Ingress](https://haproxy-ingress.github.io/) **控制器，但您也可以为其他 ingress 控制器自定义 helm chart。**
+**更夫与两者配合使用效果最佳** [ingress-nginx](https://github.com/kubernetes/ingress-nginx) **和** [HAProxy Ingress](https://haproxy-ingress.github.io/) **控制器，但您也可以为其他 ingress 控制器自定义 helm chart。**
 
 
 ### Nginx Ingress Controller
@@ -142,10 +142,10 @@ helm install keep keephq/keep -n keep --create-namespace \
   --set global.ingress.enabled=false
 ```
 
-## 访问 Keep
+## 访问更夫
 
 ### Ingress
-如果您使用 ingress 安装了 Keep，您应该能够访问 Keep。
+如果您使用 ingress 安装了更夫，您应该能够访问更夫。
 
 ```bash
 kubectl -n keep get ingress
@@ -153,11 +153,11 @@ NAME           CLASS   HOSTS   ADDRESS        PORTS   AGE
 keep-ingress   nginx   *       X.X.X.X        80      4h16m
 ```
 
-Keep 可在 http://X.X.X.X 访问 :)
+更夫可在 http://X.X.X.X 访问 :)
 
 ### 不使用 Ingress（端口转发）
 
-使用以下命令在没有 ingress 的情况下本地访问 Keep：
+使用以下命令在没有 ingress 的情况下本地访问更夫：
 ```bash
 # Forward the UI
 kubectl port-forward svc/keep-frontend 3000:3000 -n keep &
@@ -169,7 +169,7 @@ kubectl port-forward svc/keep-backend 8080:8080 -n keep &
 kubectl port-forward svc/keep-websocket 6001:6001 -n keep &
 ```
 
-Keep 可在 http://localhost:3000 访问 :)
+更夫可在 http://localhost:3000 访问 :)
 
 ## 配置 HTTPS
 
@@ -214,7 +214,7 @@ global:
 
 
 ## 卸载
-要删除 Keep 并清理：
+要删除更夫并清理：
 ```bash
 helm uninstall keep -n keep
 kubectl delete namespace keep
