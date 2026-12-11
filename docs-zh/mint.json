@@ -336,7 +336,7 @@
       ]
     },
     {
-      "group": "Keep CLI",
+      "group": "更夫 CLI",
       "pages": [
         "cli/overview",
         "cli/installation",

@@ -259,6 +259,7 @@ llm-compat-glm.md
 .v2c/
 
 # website (VitePress) — 内容由 website/scripts/convert.mjs 从 docs-zh 与 docs/zh 生成
+.codegraph/
 website/node_modules/
 website/.vitepress/cache/
 website/.vitepress/dist/

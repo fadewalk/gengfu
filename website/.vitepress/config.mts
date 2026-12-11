@@ -74,7 +74,7 @@ export default defineConfig({
           { text: '工作流', link: '/workflows/overview' },
           { text: 'Providers', link: '/providers/overview' },
           { text: '部署', link: '/deployment/docker' },
-          { text: 'Keep CLI', link: '/cli/overview' },
+          { text: '更夫 CLI', link: '/cli/overview' },
         ],
       },
     ],
