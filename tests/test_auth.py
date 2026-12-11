@@ -1,3 +1,4 @@
+import importlib.util
 import os
 from unittest.mock import patch
 
@@ -7,6 +8,7 @@ from keep.api.core.dependencies import SINGLE_TENANT_UUID
 from tests.fixtures.client import client, setup_api_key, test_app  # noqa
 
 MOCK_TOKEN = "MOCKTOKEN"
+HAS_EE = importlib.util.find_spec("keep.ee") is not None
 
 
 class MockSigningKey:
@@ -166,6 +168,7 @@ def test_webhook_api_key(db_session, client, test_app):
 
 
 # sanity check with keycloak
+@pytest.mark.skipif(not HAS_EE, reason="EE 模块不随发行版提供，Keycloak 认证不可用")
 @pytest.mark.parametrize("test_app", ["KEYCLOAK"], indirect=True)
 def test_keycloak_sanity(db_session, keycloak_client, keycloak_token, client, test_app):
     """Tests the keycloak sanity check"""

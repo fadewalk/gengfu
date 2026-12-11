@@ -1,5 +1,5 @@
 import hashlib
-import importlib
+import importlib.util
 import sys
 from contextlib import nullcontext
 from unittest.mock import MagicMock, patch
@@ -51,6 +51,8 @@ def test_app(monkeypatch, request, db_session):
             monkeypatch.setenv("KEEP_JWT_SECRET", "somesecret")
 
             if auth_type == "MULTI_TENANT":
+                if importlib.util.find_spec("keep.ee") is None:
+                    pytest.skip("EE 模块不随发行版提供，多租户（Auth0）认证不可用")
                 monkeypatch.setenv("AUTH0_DOMAIN", "https://auth0domain.com")
 
         # When AUTH_TYPE=AUTH0, the authverifier module makes a real HTTP call

@@ -1,4 +1,6 @@
 docs/*
+# 企业版（EE）模块不随本发行版分发，构建上下文一并排除
+keep/ee
 keep-ui/node_modules
 keep-ui/.next/*
 keep-ui/.env.local

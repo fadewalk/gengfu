@@ -1,5 +1,5 @@
 # ============================================================
-# Keep 后端 IDC 离线构建 Dockerfile
+# 更夫后端 IDC 离线构建 Dockerfile
 # 基于 docker/Dockerfile.api，禁用遥测
 # Build context: 项目根目录
 # ============================================================
@@ -10,8 +10,8 @@ ENV PYTHONFAULTHANDLER=1 \
     PYTHONHASHSEED=random \
     PYTHONUNBUFFERED=1
 
-RUN groupadd -g 1000 keep && \
-    adduser --disabled-password --gecos "" --uid 1000 --gid 1000 --shell /bin/sh keep
+RUN groupadd -g 1000 gengfu && \
+    adduser --disabled-password --gecos "" --uid 1000 --gid 1000 --shell /bin/sh gengfu
 WORKDIR /app
 
 FROM base as builder
@@ -46,17 +46,16 @@ RUN /venv/bin/pip install --no-cache-dir -i https://mirrors.aliyun.com/pypi/simp
 FROM base as final
 ENV PATH="/venv/bin:${PATH}"
 ENV VIRTUAL_ENV="/venv"
-ENV EE_PATH="ee"
 COPY --from=builder /venv /venv
 COPY --from=builder /app/keep /app/keep
 COPY --from=builder /app/examples /examples
 COPY --from=builder /app/unknown-icon.png unknown-icon.png
 RUN mkdir -p /state && \
     chgrp -R 0 /app /examples /state && chmod -R g=u /app /examples /state && \
-    chown -R keep:keep /app /examples && \
-    chown -R keep:keep /venv && \
-    chown -R keep:keep /state
-USER keep
+    chown -R gengfu:gengfu /app /examples && \
+    chown -R gengfu:gengfu /venv && \
+    chown -R gengfu:gengfu /state
+USER gengfu
 
 # 禁用遥测
 ENV POSTHOG_DISABLED=true

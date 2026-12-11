@@ -1,3 +1,4 @@
+import importlib.util
 import time
 
 import jwt
@@ -9,6 +10,9 @@ from fastapi import HTTPException
 from keep.identitymanager.authenticatedentity import AuthenticatedEntity
 from keep.identitymanager.identitymanagerfactory import IdentityManagerFactory
 from tests.fixtures.client import client, setup_api_key, test_app  # noqa
+
+# 企业版（EE）模块不随发行版提供；缺失时跳过仅覆盖 EE 认证的用例
+HAS_EE = importlib.util.find_spec("keep.ee") is not None
 
 
 # Reuse functions from your existing test
@@ -62,6 +66,7 @@ class MockJWKSClient:
     ],
     indirect=True,
 )
+@pytest.mark.skipif(not HAS_EE, reason="EE 模块不随发行版提供，Auth0 认证不可用")
 def test_auth0_with_active_tenant_success(db_session, client, test_app):
     """Tests Auth0 authentication with keepActiveTenant parameter when tenant is in the token"""
 
@@ -144,6 +149,7 @@ def test_auth0_with_active_tenant_success(db_session, client, test_app):
     ],
     indirect=True,
 )
+@pytest.mark.skipif(not HAS_EE, reason="EE 模块不随发行版提供，Auth0 认证不可用")
 def test_auth0_with_unauthorized_active_tenant(db_session, client, test_app):
     """Tests Auth0 authentication with keepActiveTenant parameter when tenant is NOT in the token"""
 
@@ -227,6 +233,7 @@ def test_auth0_with_unauthorized_active_tenant(db_session, client, test_app):
     ],
     indirect=True,
 )
+@pytest.mark.skipif(not HAS_EE, reason="EE 模块不随发行版提供，Auth0 认证不可用")
 def test_auth0_switching_between_tenants(db_session, client, test_app):
     """Tests Auth0 authentication with switching between different active tenants"""
 
@@ -317,6 +324,7 @@ def test_auth0_switching_between_tenants(db_session, client, test_app):
     ],
     indirect=True,
 )
+@pytest.mark.skipif(not HAS_EE, reason="EE 模块不随发行版提供，Auth0 认证不可用")
 def test_update_user_not_found(db_session, client, test_app):
     """Tests update_user endpoint when the user is not found"""
 
