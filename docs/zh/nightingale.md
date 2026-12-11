@@ -2,6 +2,14 @@
 
 更夫不替代夜莺的监控与告警判定，而是承接夜莺产生告警之后的降噪、值班、事件与 AI 分析。推荐接入方式是夜莺的 **Webhook 通知**。
 
+## 架构总览
+
+夜莺的告警通知进入更夫 API 后，先经过 Provider 适配与指纹去重，再写入告警/事件库；规则引擎把相关告警聚合为 Incident，工作流按 CEL 条件触发钉钉、企业微信或飞书通知。值班排班负责认领链接、MTTA 和超时升级检查。
+
+![更夫 × 夜莺告警接入与处置架构](/images/gengfu-nightingale-architecture.svg)
+
+[打开交互版架构图](./diagrams/gengfu-nightingale.html)
+
 ## 第一步：获取更夫的 Webhook 地址
 
 1. 更夫界面「Providers」→ 搜索 **Webhook** → 安装，实例名建议设为 `webhook`
