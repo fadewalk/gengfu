@@ -1,0 +1,202 @@
+---
+title: "通用 OIDC 认证"
+---
+
+本文档介绍更夫（Gengfu）的通用 OpenID Connect（OIDC）认证。它适用于任何符合标准的 OIDC 提供商，包括 [Dex](https://dexidp.io/)、[Authentik](https://goauthentik.io/)、[Zitadel](https://zitadel.com/)、[Authelia](https://www.authelia.com/)、[Kanidm](https://kanidm.com/)，以及普通 Keycloak Realm（不需要 EE 许可）。
+
+## 概述
+
+设置 `AUTH_TYPE=OIDC` 后，更夫可以对接任意标准 OIDC 提供商：
+
+- 授权码流程 + PKCE（由更夫 UI 通过 NextAuth 完成，客户端密钥只保存在 UI 服务端）
+- 后端通过提供商的 JWKS 验证 RS256 Bearer Token（JWKS 地址从 `{issuer}/.well-known/openid-configuration` 自动发现）
+- 组到角色映射：把提供商返回的组映射为更夫的 `admin` / `noc` / `webhook` 角色，支持逗号分隔的多个组
+- 即时用户开通（JIT）：用户首次登录时自动创建，之后每次 API 请求都会根据 Token 刷新角色；在提供商侧调整组后无需重新登录
+- Token 刷新（需要 `offline_access` scope）
+
+这是单租户认证方式（租户标识沿用 `keep`），与 Okta/OneLogin 类似。它不包含 EE 版本的 Keycloak/Azure AD 深度集成能力（自定义角色、基于资源的权限、多组织、应用内用户/组管理）。对于只需要统一登录和基础角色映射的国内环境，通用 OIDC 已经够用。
+
+> 环境变量继续使用上游的 `KEEP_` 前缀，以便兼容上游配置和已有部署；产品名称统一为“更夫 / Gengfu”。
+
+## 工作流程
+
+```text
+浏览器 → 更夫 UI（NextAuth 授权码 + PKCE → OIDC 提供商）
+       → 会话保存 id_token（默认）或 access_token
+       → 每次 API 请求：Authorization: Bearer <token>
+       → 更夫 API：通过提供商 JWKS 验证签名、iss、aud、exp，
+         把 groups 声明映射为角色，并按需创建用户
+```
+
+默认验证 **id_token**，因为 OIDC 规范保证它的 `aud=client_id`。Keycloak 的 access token 默认 `aud="account"`，所以 id_token 是更安全的默认值。如果要改为验证 access token，请设置 `KEEP_OIDC_TOKEN_TYPE=access_token`，必要时再设置 `KEEP_OIDC_AUDIENCE`。
+
+如果 Token 中没有任何组命中 `KEEP_OIDC_*_ROLES` 列表，请求会返回 **403**。这里故意不设置默认角色，避免未授权用户误入。
+
+## 环境变量
+
+### 后端（更夫 API）
+
+| 变量 | 说明 | 默认值 |
+|------|------|--------|
+| `AUTH_TYPE` | 设置为 `OIDC` | `NOAUTH` |
+| `KEEP_OIDC_ISSUER` | **必填**，Issuer URL，例如 `https://dex.example.com` 或 `https://kc.example.com/realms/keep` | — |
+| `KEEP_OIDC_CLIENT_ID` | **必填**，在提供商注册的 OAuth2 客户端 ID | — |
+| `KEEP_OIDC_ADMIN_ROLES` | 逗号分隔的提供商组，映射为 `admin` 角色 | 空 |
+| `KEEP_OIDC_NOC_ROLES` | 逗号分隔的提供商组，映射为 `noc` 角色 | 空 |
+| `KEEP_OIDC_WEBHOOK_ROLES` | 逗号分隔的提供商组，映射为 `webhook` 角色 | 空 |
+| `KEEP_OIDC_GROUPS_CLAIM` | 携带组信息的 Token 声明名 | `groups` |
+| `KEEP_OIDC_TOKEN_TYPE` | UI 发送的 Bearer Token 类型：`id_token` 或 `access_token` | `id_token` |
+| `KEEP_OIDC_AUDIENCE` | 覆盖期望的 `aud`（默认使用客户端 ID） | 客户端 ID |
+| `KEEP_OIDC_JWKS_URL` | 覆盖 JWKS 地址（默认自动发现） | 自动发现 |
+| `KEEP_OIDC_AUTO_CREATE_USER` | 是否即时创建用户 | `true` |
+
+同一个组出现在多个列表中时，角色优先级为 `admin` > `noc` > `webhook`。
+
+### 前端（更夫 UI）
+
+| 变量 | 说明 | 默认值 |
+|------|------|--------|
+| `AUTH_TYPE` | 设置为 `OIDC`（与后端一致） | `NOAUTH` |
+| `KEEP_OIDC_ISSUER` | 与后端相同的 Issuer | — |
+| `KEEP_OIDC_CLIENT_ID` | 与后端相同的客户端 ID | — |
+| `KEEP_OIDC_CLIENT_SECRET` | **必填**，客户端密钥；只放在 UI 侧，后端不需要 | — |
+| `KEEP_OIDC_SCOPES` | 请求的 scope | `openid email profile groups offline_access` |
+| `KEEP_OIDC_TOKEN_TYPE` | 与后端一致 | `id_token` |
+| `KEEP_OIDC_ADMIN_ROLES` / `KEEP_OIDC_NOC_ROLES` / `KEEP_OIDC_WEBHOOK_ROLES` | 与后端相同的组列表，用于 UI 角色显示；后端每次请求仍会重新校验 | 空 |
+
+需要在提供商侧允许以下回调地址：
+
+```text
+https://<你的更夫域名>/api/auth/callback/oidc
+```
+
+## 提供商配置示例
+
+### Keycloak（任意 Realm，无需 EE 许可）
+
+1. 创建一个 Realm（例如 `keep`）或使用已有 Realm。Issuer 为 `https://<keycloak-host>/realms/<realm>`。
+2. 创建客户端：
+   - **Client type**：Confidential
+   - **Client ID**：`keep`
+   - **Client authentication**：开启
+   - **Standard flow**：开启，**Direct access grants**：关闭
+   - **Valid redirect URIs**：`https://<你的更夫域名>/api/auth/callback/oidc`
+   - 在 **Credentials** 页复制客户端密钥
+3. 添加 groups 声明（Keycloak 默认不把组放进 Token）：
+   - **Client scopes** → 选择该客户端的专用 scope → **Add mapper** → **Group Membership**
+   - Token claim name：`groups`
+   - Add to ID token：开启（默认 `id_token` 模式够用）
+   - Full group path：关闭（否则声明会变成 `/keep-admins`；也可以保留开启，但在 `KEEP_OIDC_*_ROLES` 中写完整路径）
+4. 创建 `keep-admins` / `keep-noc` 组并分配用户。
+
+Keycloak 推荐 scope：`openid email profile`。注意：
+
+- 默认 Realm 没有 `groups` scope；Group Membership mapper 即使不请求该 scope 也会把 `groups` 声明写进 Token，因此不要请求它。
+- `offline_access` 需要客户端允许 offline token；默认客户端会在 Token 请求时返回 `offline_tokens_not_allowed`。可以去掉该 scope（刷新 Token 在 SSO 会话有效期内仍然可用），或为客户端开启 offline access。
+
+```bash
+# 更夫 API
+AUTH_TYPE=OIDC
+KEEP_OIDC_ISSUER=https://kc.example.com/realms/keep
+KEEP_OIDC_CLIENT_ID=keep
+KEEP_OIDC_ADMIN_ROLES=keep-admins
+KEEP_OIDC_NOC_ROLES=keep-noc
+
+# 更夫 UI（额外需要）
+KEEP_OIDC_CLIENT_SECRET=***
+```
+
+### Dex
+
+Dex 可以单独使用，也常作为 LDAP/AD 的联邦前置，把目录组带入 `groups` 声明。
+
+```yaml
+# dex config.yaml
+issuer: https://dex.example.com
+
+staticClients:
+  - id: keep
+    name: Gengfu
+    secret: <与 KEEP_OIDC_CLIENT_SECRET 相同的值>
+    redirectURIs:
+      - https://<你的更夫域名>/api/auth/callback/oidc
+
+enablePasswordDB: true
+staticPasswords:            # 应急本地账号（没有 groups 声明）
+  - email: admin@example.com
+    hash: $2a$10$...        # bcrypt
+    username: admin
+    userID: 11111111-1111-1111-1111-111111111111
+
+connectors:
+  - type: ldap              # 目录用户 + 组
+    id: ldap
+    name: LDAP
+    config:
+      host: ldap.example.com:389
+      bindDN: cn=readonly,dc=example,dc=com
+      bindPW: ***
+      userSearch:
+        baseDN: ou=people,dc=example,dc=com
+        filter: "(objectClass=person)"
+        username: uid
+        idAttr: uid
+        emailAttr: mail
+        nameAttr: cn
+      groupSearch:
+        baseDN: ou=groups,dc=example,dc=com
+        filter: "(objectClass=groupOfNames)"
+        userMatchers:
+          - userAttr: DN
+            groupAttr: member
+        nameAttr: cn
+```
+
+```bash
+# 更夫 API
+AUTH_TYPE=OIDC
+KEEP_OIDC_ISSUER=https://dex.example.com
+KEEP_OIDC_CLIENT_ID=keep
+KEEP_OIDC_ADMIN_ROLES=keep-admins
+KEEP_OIDC_NOC_ROLES=keep-noc
+
+# 更夫 UI（额外需要）
+KEEP_OIDC_CLIENT_SECRET=***
+KEEP_OIDC_SCOPES=openid email profile groups offline_access
+```
+
+说明：
+
+- 要跳过授权确认页，设置 `oauth2.skipApprovalScreen: true`（不是 `skipApproval`）。
+- `staticPasswords` 中的静态用户没有 `groups` 声明，按设计无法获得更夫角色。可以把他们当作应急 IdP 账号，或把目录用户加入映射组。
+- 使用 LDAP connector 时需要请求 `groups` scope；Dex 只在该 scope 被授予时才添加 `groups` 声明。
+
+### Authentik
+
+1. 创建 OAuth2/OpenID Provider：
+   - **Client type**：Confidential
+   - **Redirect URIs**：`https://<你的更夫域名>/api/auth/callback/oidc`
+   - **Scopes**：添加 `email`、`profile`、`offline_access`，以及组映射 scope（Authentik 默认的 “groups” property mapping 会输出 `groups` 声明）
+2. Issuer 显示在 Provider 页面：`https://authentik.example.com/application/o/<slug>/`
+3. 把用户加入 `keep-admins` / `keep-noc` 组，并使用与上面示例相同的环境变量。
+
+## 安全说明
+
+- 每个 API 请求都会验证 Token：JWKS 中的 RS256 签名、`iss` = `KEEP_OIDC_ISSUER`、`aud` = 客户端 ID（或覆盖值）、`exp`（60 秒容差）。提供商轮换密钥时会自动重新拉取 JWKS。
+- Discovery 文档按 Issuer 缓存，不会在每次 API 请求时重新获取。
+- 没有命中任何映射组时返回 403，不存在兜底角色。
+- API Key 不受 OIDC 提供商可用性影响（走独立代码路径）。如果提供商宕机，已经签发的 Token 在过期前仍然有效，但无法获取新 Token。
+- 退出登录会清除更夫会话；提供商侧的 SSO 会话仍然保留（与 Okta/OneLogin 集成行为一致）。
+
+## 故障排查
+
+| 现象 | 可能原因 |
+|------|----------|
+| `401 Invalid token: Audience` | UI 发送了错误的 Token 类型。让两侧的 `KEEP_OIDC_TOKEN_TYPE` 保持一致，或设置 `KEEP_OIDC_AUDIENCE`（例如 Keycloak access token 的 `aud=account`）。 |
+| `401 Invalid token: Signature` | 提供商轮换了密钥，JWKS 缓存仍持有旧密钥。下一次请求会自动刷新；如果手工固定了 `KEEP_OIDC_JWKS_URL`，请检查该地址。 |
+| `403 No valid role found` | Token 中没有 `KEEP_OIDC_*_ROLES` 里的组。Keycloak 场景请检查 Group Membership mapper 和 “Full group path” 设置（`/keep-admins` 与 `keep-admins`）。 |
+| 提供商拒绝 Redirect URI | 客户端允许的回调地址必须完全等于 `https://<你的更夫域名>/api/auth/callback/oidc`。 |
+| 登录后 UI 报错、后端日志 401 | 更夫 UI 与更夫 API 的 `AUTH_TYPE`、Issuer、客户端 ID 不一致。 |
+| 提供商报 `invalid_scope`（Keycloak） | Realm 中不存在请求的 scope。从 `KEEP_OIDC_SCOPES` 中去掉 `groups`（mapper 仍会写入声明）。 |
+| 提供商报 `offline_tokens_not_allowed` / `not_allowed`（Keycloak） | 客户端不允许 offline token。从 `KEEP_OIDC_SCOPES` 去掉 `offline_access`，或为客户端开启 offline access。 |
+| 日志中出现提供商 TLS 错误（自签名/私有 CA） | 后端设置 `SSL_CERT_FILE` / `REQUESTS_CA_BUNDLE` 指向 CA 证书；更夫 UI（Node）设置 `NODE_EXTRA_CA_CERTS` 指向 CA 文件。 |

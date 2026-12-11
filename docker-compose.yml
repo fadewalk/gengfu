@@ -16,6 +16,15 @@ services:
       - "${FRONTEND_PORT:-4000}:3000"
     environment:
       - AUTH_TYPE=${AUTH_TYPE:-NO_AUTH}
+      # 通用 OIDC（AUTH_TYPE=OIDC 时启用；客户端密钥只放前端）
+      - KEEP_OIDC_ISSUER=${KEEP_OIDC_ISSUER:-}
+      - KEEP_OIDC_CLIENT_ID=${KEEP_OIDC_CLIENT_ID:-}
+      - KEEP_OIDC_CLIENT_SECRET=${KEEP_OIDC_CLIENT_SECRET:-}
+      - KEEP_OIDC_SCOPES=${KEEP_OIDC_SCOPES:-openid email profile groups offline_access}
+      - KEEP_OIDC_TOKEN_TYPE=${KEEP_OIDC_TOKEN_TYPE:-id_token}
+      - KEEP_OIDC_ADMIN_ROLES=${KEEP_OIDC_ADMIN_ROLES:-}
+      - KEEP_OIDC_NOC_ROLES=${KEEP_OIDC_NOC_ROLES:-}
+      - KEEP_OIDC_WEBHOOK_ROLES=${KEEP_OIDC_WEBHOOK_ROLES:-}
       - API_URL=http://gengfu-backend:8080
       # 浏览器访问后端的地址，改了 BACKEND_PORT 就要一起改
       - NEXT_PUBLIC_API_URL=${NEXT_PUBLIC_API_URL:-http://localhost:8080}
@@ -71,6 +80,17 @@ services:
       - LDAP_USER_FILTER=${LDAP_USER_FILTER:-}
       - LDAP_MAIL_ATTRIBUTE=${LDAP_MAIL_ATTRIBUTE:-mail}
       - LDAP_NAME_ATTRIBUTE=${LDAP_NAME_ATTRIBUTE:-displayName}
+      # 通用 OIDC（AUTH_TYPE=OIDC 时启用；客户端密钥由前端持有，后端不传）
+      - KEEP_OIDC_ISSUER=${KEEP_OIDC_ISSUER:-}
+      - KEEP_OIDC_CLIENT_ID=${KEEP_OIDC_CLIENT_ID:-}
+      - KEEP_OIDC_ADMIN_ROLES=${KEEP_OIDC_ADMIN_ROLES:-}
+      - KEEP_OIDC_NOC_ROLES=${KEEP_OIDC_NOC_ROLES:-}
+      - KEEP_OIDC_WEBHOOK_ROLES=${KEEP_OIDC_WEBHOOK_ROLES:-}
+      - KEEP_OIDC_GROUPS_CLAIM=${KEEP_OIDC_GROUPS_CLAIM:-groups}
+      - KEEP_OIDC_TOKEN_TYPE=${KEEP_OIDC_TOKEN_TYPE:-id_token}
+      - KEEP_OIDC_AUDIENCE=${KEEP_OIDC_AUDIENCE:-}
+      - KEEP_OIDC_JWKS_URL=${KEEP_OIDC_JWKS_URL:-}
+      - KEEP_OIDC_AUTO_CREATE_USER=${KEEP_OIDC_AUTO_CREATE_USER:-true}
       # 集成目录出厂裁剪：默认隐藏 54 个海外 SaaS，无需配置。
       # 要显示全部集成，取消下一行注释（置空即关闭裁剪）；也可自定义逗号分隔清单
       # - KEEP_DEFAULT_HIDDEN_PROVIDERS=

@@ -22,6 +22,7 @@ class IdentityManagerTypes(enum.Enum):
     KEYCLOAK = "keycloak"
     OKTA = "okta"
     ONELOGIN = "onelogin"
+    OIDC = "oidc"
     DB = "db"
     LDAP = "ldap"
     NOAUTH = "noauth"
