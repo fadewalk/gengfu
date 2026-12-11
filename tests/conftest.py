@@ -828,6 +828,12 @@ def pytest_configure(config):
     """
     Adds markers for integration tests
     """
+    # 单测断言的是上游英文文案，产品默认 zh_CN；t() 在调用时读取模块级
+    # DEFAULT_LOCALE，必须在收集测试模块之前切换，否则期望值与接口返回语言不一致。
+    from keep.api.i18n import translator
+
+    translator.DEFAULT_LOCALE = "en_US"
+
     config.addinivalue_line(
         "markers", "integration: mark test to run only if integrations tests enabled"
     )

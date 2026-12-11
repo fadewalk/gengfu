@@ -16,7 +16,10 @@ class AIModelConfig(SQLModel, table=True):
     id: str = SQLField(
         default_factory=lambda: str(uuid.uuid4()), primary_key=True, max_length=36
     )
-    tenant_id: str = SQLField(max_length=256, index=True)
+    # 索引统一由 __table_args__ 声明；此处不能再写 index=True，
+    # 否则 SQLModel.metadata 会出现两个同名 ix_ai_model_config_tenant_id，
+    # create_all() 直接抛 "index already exists"（事件等模块用例批量 ERROR）。
+    tenant_id: str = SQLField(max_length=256)
     name: str = SQLField(max_length=100)
     provider: str = SQLField(default="openai_compatible", max_length=50)
     base_url: str = SQLField(max_length=500)
