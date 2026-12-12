@@ -12,6 +12,14 @@ jest.mock("@/shared/ui/FormattedContent/FormattedContent", () => ({
   FormattedContent: () => null,
 }));
 
+// The sidebar imports the shared UI barrel, which reaches next-intl; tests do
+// not mount the intl provider, so use the raw message key as the translation.
+jest.mock("@/i18n/hooks/useI18n", () => ({
+  useI18n: () => ({
+    t: (key: string) => key.split(".").pop() ?? key,
+  }),
+}));
+
 const makeAlert = (labels?: AlertDto["labels"]) =>
   ({
     fingerprint: "3d503d92ea9f4c0c",

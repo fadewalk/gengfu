@@ -4,6 +4,12 @@ import { ColumnDef, flexRender } from "@tanstack/react-table";
 import { AlertDto } from "@/entities/alerts/model";
 import { useAlertTableCols } from "../alert-table-utils";
 
+jest.mock("@/i18n/hooks/useI18n", () => ({
+  useI18n: () => ({
+    t: (key: string) => key.split(".").pop() ?? key,
+  }),
+}));
+
 jest.mock("@/utils/hooks/useLocalStorage", () => ({
   useLocalStorage: jest.fn((_key: string, initial: unknown) => [
     initial,

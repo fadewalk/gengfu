@@ -38,6 +38,17 @@ jest.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 
+// next-intl ships an ESM-only client build that Jest does not transform by
+// default. Tests only need stable hooks, not the actual message catalog.
+jest.mock("next-intl", () => ({
+  useTranslations: () => (key: string) => key,
+  useLocale: () => "en",
+  useFormatter: () => ({}),
+  NextIntlClientProvider: ({ children }: { children: React.ReactNode }) =>
+    children,
+  IntlProvider: ({ children }: { children: React.ReactNode }) => children,
+}));
+
 // Mock useConfig hook
 jest.mock("@/utils/hooks/useConfig", () => ({
   useConfig: jest.fn().mockReturnValue({

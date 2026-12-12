@@ -3,6 +3,12 @@ import { render, screen, fireEvent } from "@testing-library/react";
 import { AlertDto } from "@/entities/alerts/model";
 import { ManualRunWorkflowModal } from "../manual-run-workflow-modal";
 
+jest.mock("@/i18n/hooks/useI18n", () => ({
+  useI18n: () => ({
+    t: (key: string) => key.split(".").pop() ?? key,
+  }),
+}));
+
 jest.mock("@/components/ui/Modal", () => ({
   __esModule: true,
   default: ({ isOpen, children }: any) =>
