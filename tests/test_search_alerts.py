@@ -1518,6 +1518,7 @@ def test_unlinked_alert_excluded_from_incident_cel_queries(
                 ),
                 bg_tasks=MagicMock(),
                 authenticated_entity=auth,
+                group_id=None,
             )
             assert len(result["results"]) == result["count"]
             return result["count"]

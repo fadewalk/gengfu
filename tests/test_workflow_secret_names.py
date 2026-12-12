@@ -23,13 +23,15 @@ class InMemorySecretManager:
 
 
 SECRET_KEY = "tenant_wf_secrets"
-ENTITY = SimpleNamespace(tenant_id="tenant")
+ENTITY = SimpleNamespace(tenant_id="tenant", group_ids=[])
 
 
 @pytest.fixture
 def secret_manager(monkeypatch):
     manager = InMemorySecretManager()
-    monkeypatch.setattr(workflows, "get_workflow_by_id_db", lambda **_: MagicMock())
+    monkeypatch.setattr(
+        workflows, "get_workflow_by_id_db", lambda **_: MagicMock(group_id=None)
+    )
     monkeypatch.setattr(workflows, "ContextManager", MagicMock())
     monkeypatch.setattr(
         workflows.SecretManagerFactory, "get_secret_manager", lambda _: manager
