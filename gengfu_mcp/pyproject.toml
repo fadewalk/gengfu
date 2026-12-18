@@ -1,0 +1,30 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "gengfu-mcp"
+version = "0.1.0"
+description = "更夫（Gengfu，基于 Keep）告警值班 MCP Server：告警/事件/工作流/值班一体化工具集"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Gengfu MCP Contributors" }]
+keywords = ["mcp", "alerting", "oncall", "keep", "gengfu", "monitoring"]
+dependencies = [
+    "httpx>=0.25",
+    "pyyaml>=6.0",
+    "mcp[cli]>=1.6",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0"]
+
+[project.scripts]
+gengfu-mcp = "gengfu_mcp.server:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["gengfu_mcp"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
