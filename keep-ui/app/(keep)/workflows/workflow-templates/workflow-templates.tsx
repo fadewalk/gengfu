@@ -8,8 +8,15 @@ import { ErrorComponent } from "@/shared/ui";
 import { MagnifyingGlassIcon } from "@heroicons/react/24/outline";
 import { Button } from "@tremor/react";
 import { useQueryWorkflowTemplate } from "@/entities/workflows/lib/use-query-workflow-template";
+import type { WorkflowTemplate } from "@/shared/api/workflows";
 
 interface WorkflowTemplatesProps {}
+
+function isRecommendedTemplate(template?: WorkflowTemplate): boolean {
+  return !!template?.is_recommended ||
+    !!template?.workflow_raw_id?.startsWith("gengfu-") ||
+    !!template?.workflow?.id?.startsWith("gengfu-");
+}
 
 export const WorkflowTemplates: React.FC<WorkflowTemplatesProps> = () => {
   const { t } = useI18n();
@@ -49,7 +56,18 @@ export const WorkflowTemplates: React.FC<WorkflowTemplatesProps> = () => {
       return new Array(paginationState.limit).fill(undefined);
     }
 
-    return mockWorkflows;
+    // Stable top-pin: recommended (gengfu) templates first, original order preserved otherwise.
+    return [...mockWorkflows]
+      .map((template, index) => ({ template, index }))
+      .sort((a, b) => {
+        const aRecommended = isRecommendedTemplate(a.template);
+        const bRecommended = isRecommendedTemplate(b.template);
+        if (aRecommended === bRecommended) {
+          return a.index - b.index;
+        }
+        return aRecommended ? -1 : 1;
+      })
+      .map((item) => item.template);
   }, [mockWorkflows, mockLoading, paginationState]);
 
   function renderBody() {

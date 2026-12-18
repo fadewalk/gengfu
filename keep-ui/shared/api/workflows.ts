@@ -122,6 +122,8 @@ export type WorkflowTemplate = {
   workflow: MockWorkflow;
   workflow_raw: string;
   workflow_raw_id: string;
+  is_recommended?: boolean;
+  origin?: "gengfu" | "upstream";
 };
 
 export type PaginatedWorkflowsResults = {

@@ -657,6 +657,13 @@ class WorkflowStore:
                     f"Error parsing or fetching workflow from {file}: {e}"
                 )
 
+        # Sort templates so that wizard (gengfu-*) templates come first.
+        # Local import to avoid circular imports between workflowstore and keep.api.bl
+        # at module initialization time.
+        from keep.api.bl.notification_wizard import sort_workflow_templates
+
+        workflows = sort_workflow_templates(workflows)
+
         return workflows[query.offset : query.offset + query.limit], len(workflows)
 
     def get_workflow_meta_data(

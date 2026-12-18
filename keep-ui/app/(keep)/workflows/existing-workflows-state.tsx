@@ -38,6 +38,10 @@ import { PaginationState } from "@/features/filter/pagination";
 import { CreateWorkflowModal } from "./create-workflow-modal";
 import { UploadWorkflowsModal } from "./upload-workflows-modal";
 import { useI18n } from "@/i18n/hooks/useI18n";
+import { NotificationWizardModal } from "@/features/workflows/notification-wizard";
+import { workflowKeys } from "@/entities/workflows/model/workflowKeys";
+import { useSWRConfig } from "swr";
+import { BellAlertIcon } from "@heroicons/react/24/outline";
 
 const AssigneeLabel = ({ email }: { email: string }) => {
   const user = useUser(email);
@@ -50,9 +54,12 @@ export function ExistingWorkflowsState({
   initialFacetsData?: InitialFacetsData;
 }) {
   const { t } = useI18n();
+  const { mutate: swrMutate } = useSWRConfig();
   const [isUploadWorkflowsModalOpen, setIsUploadWorkflowsModalOpen] =
     useState(false);
   const [isCreateWorkflowModalOpen, setIsCreateWorkflowModalOpen] =
+    useState(false);
+  const [isNotificationWizardOpen, setIsNotificationWizardOpen] =
     useState(false);
   const [clearFiltersToken, setClearFiltersToken] = useState<string | null>(
     null
@@ -274,6 +281,18 @@ export function ExistingWorkflowsState({
                 size="md"
                 variant="secondary"
                 onClick={() => {
+                  setIsNotificationWizardOpen(true);
+                }}
+                icon={BellAlertIcon}
+                id="notificationWizardButton"
+              >
+                {t("workflows.notificationWizard.openButton")}
+              </Button>
+              <Button
+                color="orange"
+                size="md"
+                variant="secondary"
+                onClick={() => {
                   setIsUploadWorkflowsModalOpen(true);
                 }}
                 icon={ArrowUpOnSquareStackIcon}
@@ -356,6 +375,14 @@ export function ExistingWorkflowsState({
           onClose={() => setIsCreateWorkflowModalOpen(false)}
         />
       )}
+      <NotificationWizardModal
+        isOpen={isNotificationWizardOpen}
+        onClose={() => setIsNotificationWizardOpen(false)}
+        onCreated={() => {
+          // Revalidate the paginated workflow list cache (all CEL/offset combos)
+          swrMutate(workflowKeys.getListMatcher());
+        }}
+      />
     </>
   );
 }
