@@ -2,12 +2,15 @@ workflow:
   id: gengfu-nightingale-dingtalk
   name: 更夫 · 夜莺告警钉钉通知
   description: >
-    夜莺（Nightingale）的告警推送到钉钉群。接入方式：在夜莺「通知规则」里配置
-    Webhook 指向更夫的通用 Webhook 地址（Providers → Webhook，实例名设为 webhook），
-    告警即以 webhook 来源进入更夫并触发本工作流。
+    夜莺（Nightingale）的告警推送到钉钉群。接入方式一（推荐）：安装原生 nightingale
+    Provider（无需认证配置，安装即得夜莺专属 Webhook 地址），在夜莺「通知规则」的
+    回调地址填入 POST /alerts/event/nightingale 并携带 X-API-KEY 请求头，告警即以
+    nightingale 来源进入更夫并触发本工作流；触发与恢复事件指纹一致，恢复告警自动
+    闭合。接入方式二（兼容旧接入）：继续使用通用 Webhook（Providers → Webhook，
+    实例名设为 webhook），告警以 webhook 来源进入更夫并触发本工作流。
   triggers:
     - type: alert
-      cel: source.contains("webhook") && severity in ["critical", "warning"]
+      cel: (source.contains("nightingale") || source.contains("webhook")) && severity in ["critical", "warning"]
   actions:
     - name: notify-dingtalk
       provider:
