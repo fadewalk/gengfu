@@ -189,6 +189,7 @@ e1faa321-35df-486b-8fa8-3601ee714011*
 # sqlite db
 *.sqlite3
 state/*
+deploy/docker/state/
 .terraform*
 examples/alerts/dd.yml
 node_modules/
