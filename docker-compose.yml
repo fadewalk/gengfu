@@ -91,7 +91,7 @@ services:
       - KEEP_OIDC_AUDIENCE=${KEEP_OIDC_AUDIENCE:-}
       - KEEP_OIDC_JWKS_URL=${KEEP_OIDC_JWKS_URL:-}
       - KEEP_OIDC_AUTO_CREATE_USER=${KEEP_OIDC_AUTO_CREATE_USER:-true}
-      # 集成目录出厂裁剪：默认隐藏 54 个海外 SaaS，无需配置。
+      # 集成目录出厂裁剪：默认隐藏 55 个海外 SaaS，无需配置。
       # 要显示全部集成，取消下一行注释（置空即关闭裁剪）；也可自定义逗号分隔清单
       # - KEEP_DEFAULT_HIDDEN_PROVIDERS=
       # Redis（ARQ 异步任务队列）。默认 false：SQLite + 无 Redis 即完整可用，

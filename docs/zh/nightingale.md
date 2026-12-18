@@ -4,7 +4,7 @@ aside: false
 
 # 接入夜莺（Nightingale）
 
-更夫不替代夜莺的监控与告警判定，而是承接夜莺产生告警之后的降噪、值班、事件与 AI 分析。推荐接入方式是夜莺的 **Webhook 通知**。
+更夫不替代夜莺的监控与告警判定，而是承接夜莺产生告警之后的降噪、值班、事件与 AI 分析。推荐接入方式是夜莺的 **HTTP 通知直连更夫原生 `nightingale` Provider**（专用端点 `POST /alerts/event/nightingale`，自动解析夜莺事件结构与恢复闭合）；旧的通用 Webhook 接入方案也继续兼容。
 
 本文按“总览 → 告警接入 → 规则聚合 → 工作流 → 值班 → Provider”展开；每张静态图都配有可缩放、可点选的交互版。
 
@@ -67,7 +67,7 @@ aside: false
 
 ## Provider 适配矩阵
 
-Provider 不只是 Webhook。仓库有 130 个 `*_provider` 目录，覆盖监控与可观测、国内协作与通知、事件与值班、自动化与工单、数据/队列/AI 五类；统一由 `ProvidersFactory` 按 `provider_type` 动态加载，`BaseProvider` 定义解析、格式化、通知和查询契约。夜莺走通用 Webhook，不单独做 Provider。
+Provider 不只是 Webhook。仓库有 130 个 `*_provider` 目录，覆盖监控与可观测、国内协作与通知、事件与值班、自动化与工单、数据/队列/AI 五类；统一由 `ProvidersFactory` 按 `provider_type` 动态加载，`BaseProvider` 定义解析、格式化、通知和查询契约。夜莺已从「走通用 Webhook」升级为**原生 `nightingale` Provider**（`keep/providers/nightingale_provider/`），直接对接 `/alerts/event/nightingale` 专用端点。
 
 ![更夫 Provider 适配矩阵](/images/gengfu-provider-map.svg)
 
@@ -81,21 +81,52 @@ AI 不自动建事件。`/incidents/ai/suggest` 把告警与拓扑交给 OpenAI 
 
 [打开交互版 AI 关联建议时序](./diagrams/gengfu-ai-suggestion-sequence.html)
 
-## 第一步：获取更夫的 Webhook 地址
+## 接入方式一（推荐）：原生 nightingale Provider
+
+更夫已内置**夜莺原生 Provider**，安装后获得专用端点 `POST /alerts/event/nightingale`，
+夜莺事件结构自动解析、恢复事件自动闭合，无需再经过通用 Webhook。
+
+### 第一步：安装 Provider 获取专属地址
+
+1. 更夫界面「Providers」→ 搜索 **Nightingale** → 安装（无需填写任何认证信息，直接点「安装」）
+2. 安装后获得夜莺专属 Webhook 地址：`http://<更夫地址>:8080/alerts/event/nightingale`
+
+### 第二步：夜莺配置通知
+
+夜莺 6.x / 7.x / 8.x 均支持 HTTP 通知：
+
+1. 「告警管理 → 通知规则 → 新增」（v6 为「通知媒介」），通知媒介选择 **http**
+2. 请求方法 `POST`，回调地址填入上一步的专属地址
+3. 请求头携带 `X-API-KEY: <更夫 API Key>`（也支持带认证信息的地址变体）
+4. 请求体保持夜莺默认事件 JSON（无需修改），保存并绑定到告警规则
+
+推一条测试告警后，更夫「Alerts」页应出现 source 为 `nightingale` 的告警。
+
+### 自动字段映射
+
+| 夜莺字段 | 更夫侧映射 |
+|---|---|
+| `rule_name`（回退 `name` / `alertname`） | 告警名称 |
+| `busigroup`（或 `group_name` / `tags_map.busigroup`） | `service` 与 `busigroup` 标签 |
+| `cluster` | `environment` 与 `cluster` 标签 |
+| `severity_s` / `severity`（数字 1/2/3、critical/warning/info 或 S1/S2/S3） | 更夫严重度 |
+| `tags_map`（dict）+ `tags`（`["k=v", ...]` 列表或 `"k=v,..."` 字符串） | 合并进告警标签（统一小写键） |
+| `trigger_time`（秒或毫秒均兼容） | 告警开始时间 |
+| `is_recovered`（回退 `event_status` / `status`） | 触发/恢复状态；恢复与触发生成**相同指纹**，自动闭合对应告警 |
+
+单条事件 dict、`{"event": {...}}` 与 `{"events": [...]}` 三种包装均可解析。
+
+## 接入方式二（兼容）：通用 Webhook
+
+旧的通用 Webhook 接入方案继续兼容，适合已部署的存量链路：
 
 1. 更夫界面「Providers」→ 搜索 **Webhook** → 安装，实例名建议设为 `webhook`
-2. 安装后复制生成的 Webhook URL（形如 `http://<更夫地址>:8080/alerts/event/webhook?provider_name=webhook`）
+2. 复制生成的 Webhook URL（形如 `http://<更夫地址>:8080/alerts/event/webhook?provider_name=webhook`），按原方式填入夜莺 HTTP 通知
 
-## 第二步：夜莺配置通知
-
-夜莺 6.x / 7.x 均支持 HTTP 通知：
-
-1. 「告警管理 → 通知规则 → 新增」，或「告警 → 通知媒介」按版本不同入口略有差异
-2. 通知方式选择 **HTTP**，地址填入上一步的更夫 Webhook URL
-3. 请求方法 `POST`，内容保持默认 JSON（夜莺会推送完整事件结构，更夫自动解析）
-4. 保存并把该通知规则绑定到你的告警规则
-
-推一条测试告警后，更夫「Alerts」页应出现 source 为 `webhook` 的告警。
+**迁移对照**：Webhook 方式接入的告警 source 为 `webhook`，字段需靠夜莺默认模板透传；
+迁移到原生 Provider 后 source 变为 `nightingale`，业务组/集群/恢复状态全部自动映射。
+内置模板的触发条件已同时兼容两种来源（`source.contains("nightingale") || source.contains("webhook")`），
+切换接入方式**无需改工作流**。
 
 ## 第三步：启用更夫内置工作流模板
 
@@ -106,16 +137,18 @@ AI 不自动建事件。`/incidents/ai/suggest` 把告警与拓扑交给 OpenAI 
 ```yaml
 triggers:
   - type: alert
-    cel: source.contains("webhook") && severity in ["critical", "warning"]
+    cel: (source.contains("nightingale") || source.contains("webhook")) && severity in ["critical", "warning"]
     # 只转发指定业务组示例：
-    # cel: source.contains("webhook") && labels.busigroup.contains("支付")
+    # cel: source.contains("nightingale") && labels.busigroup.contains("支付")
 ```
+
+新用户也可以不选模板，直接用「Workflows → 通知向导」三步表单生成夜莺通知工作流（触发条件预设里就有 Nightingale）。
 
 ## 常见问题
 
-- **告警没进来**：先确认夜莺的 HTTP 通知日志有成功响应（更夫返回 `task_name` 即受理）；再查更夫「Alerts」页有无 source=webhook 的记录
-- **想区分多个夜莺**：安装多个 Webhook provider 实例（如 `webhook-n9e-prod`、`webhook-n9e-pre`），更夫按 provider 实例区分来源
-- **告警风暴**：夜莺侧已收敛仍量大时，在更夫设置页配置去重规则做二次聚合
+- **告警没进来**：先确认夜莺的 HTTP 通知日志有成功响应（更夫返回 `202` 即受理）；再检查请求头是否携带 `X-API-KEY`；最后查更夫「Alerts」页有无 source=nightingale 的记录
+- **想区分多个夜莺**：安装多个 Nightingale（或 Webhook）provider 实例（如 `nightingale-prod`、`nightingale-pre`），更夫按 provider 实例区分来源
+- **告警风暴**：夜莺侧已收敛仍量大时，在更夫设置页配置去重规则做二次聚合；也可用 `scripts/simulate_gengfu_storm.py --scenario nightingale` 模拟夜莺业务组格式的级联告警做演练
 
 ## 相关
 

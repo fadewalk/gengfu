@@ -20,6 +20,10 @@
 🌙 <a href="https://fadewalk.github.io/gengfu/nightingale">接入夜莺</a>
 &nbsp;·&nbsp;
 🗓️ <a href="https://fadewalk.github.io/gengfu/oncall-roadmap">值班排班路线</a>
+&nbsp;·&nbsp;
+📊 <a href="https://fadewalk.github.io/gengfu/operations-and-subscriptions">效能大盘与告警订阅</a>
+&nbsp;·&nbsp;
+🤖 <a href="https://fadewalk.github.io/gengfu/mcp-skills">MCP 与 Agent Skill</a>
 </br>
 </div>
 
@@ -45,7 +49,7 @@
 
 上游 [Keep](https://github.com/keephq/keep) 是一款优秀的开源 AIOps 平台：130+ 个监控/工单/通信集成、声明式工作流引擎、AI 告警关联，这些能力在国内没有同量级的开源替代。但它是围绕海外生态设计的，直接放进国内企业环境，"能跑起来，却用不起来"：
 
-- **集成断供**：130+ 个集成里没有钉钉、企业微信、飞书，也没有阿里云/腾讯云监控——国内团队最高频的告警触达渠道一个都没有，只能靠通用 webhook 兜底；
+- **集成断供**：上游原生缺失国内生态——130+ 个集成里没有钉钉、企业微信、飞书，也没有夜莺（Nightingale）和阿里云/腾讯云监控。更夫已补齐钉钉、企业微信、飞书、夜莺的原生 Provider（开箱即用），阿里云 CMS/SLS、腾讯云监控等云厂商原生源仍在持续补充中；
 - **默认值不匹配**：界面与 AI 提示词默认英文，AI 后端默认 OpenAI/Anthropic，国产大模型要自己想办法接；
 - **部署假设不同**：认证默认对接 Auth0/Okta 等 SaaS IdP，与国内企业内网环境（LDAP、受限外网）有距离。
 
@@ -73,18 +77,23 @@
 
 **已完成**
 
-- 全模块界面中文化（zh-CN）
+- 全模块界面中文化（`zh-CN` / `en` 全量平价）与出厂裁剪：默认隐藏 55 个海外 SaaS/云服务（`GENGFU_DEFAULT_HIDDEN_PROVIDERS`，环境变量 `KEEP_DEFAULT_HIDDEN_PROVIDERS` 可整体覆盖），设置页「提供商可见性」可按需恢复
+- 国内 IM 三件套原生 Provider：钉钉（加签/关键词）、企业微信（`@手机号`，markdown 下自动降级纯文本兼容）、飞书（签名/卡片/按邮箱 `@`），以及 **11 条开箱即用 `gengfu-*` 工作流模板**（置顶推荐，见 `examples/workflows/`）
+- **夜莺（Nightingale）原生 Provider**：`POST /alerts/event/nightingale` 直连夜莺 HTTP 通知，自动解析 `busigroup`/`cluster`/`severity`/`trigger_time` 等字段，`is_recovered` 恢复事件按同指纹自动闭合告警
+- **通知模板向导**：免手写 YAML/CEL 的三步表单向导（触发条件 → 渠道与收件人 → 预览落库），一键生成通知工作流与伴生升级工作流
+- **轻量值班排班全闭环**：日/周轮换、免登录 `/ack/{token}` 认领页、30 天月历视图、MTTA 统计、**临时调班 / 节假日覆盖（Override）** 与 **自定义多级升级策略（Escalation Policy）**
+- **个人告警订阅**：用户自助按 CEL 订阅告警（`/subscriptions`），支持东八区（`Asia/Shanghai`）跨午夜静默时段，钉钉/企微/飞书/Webhook 多渠道直达
+- **效能运营大盘（`/operations`）**：原始告警 → 指纹去重 → 事件收敛三级降噪漏斗、MTTR、值班组 MTTA/认领率排行与高频噪源分析
+- **AI 能力与 Agent/MCP 生态**：AI 模型数据库化配置（OpenAI 兼容接口，实测兼容 DeepSeek / GLM）、Web 端**全局更夫 AI 助手**（右下角悬浮抽屉，写操作二次确认卡片）、独立 **`gengfu_mcp` Server**（13 个精选工具，支持 `stdio` / `streamable-http`，透传 `X-Keep-Group-Id` 业务组隔离）与 **3 个标准运维 Skill**（`gengfu-onboard` / `gengfu-triage` / `gengfu-workflow-author`，见 `skills/`）
 - AI 提示词与事件报告中文输出：多模板报告、报告聊天历史持久化
-- 内网私有化部署套件（`deploy/idc/`）：LDAP 认证、无 Redis 降级运行、VictoriaMetrics 监控栈
-- AI 模型数据库化配置：OpenAI 兼容接口直连 DeepSeek / Qwen / GLM 等国产模型
-- 国内 IM 三件套原生 provider：钉钉（加签/关键词）、企业微信（@手机号）、飞书（签名/卡片）
+- 内网私有化套件（`deploy/idc/`）：`AUTH_TYPE=NO_AUTH` 免认证兼容、LDAP + 组角色映射、通用 OIDC、SQLite 零依赖 / MySQL 生产模式、无 Redis 降级运行、VictoriaMetrics 监控栈，以及中文级联风暴演练脚本 `scripts/simulate_gengfu_storm.py`
 
 **进行中 / 计划**
 
+- 阿里云 CMS/SLS、腾讯云监控等云厂商原生 Provider
+- 国产大模型兼容矩阵：Qwen / Kimi / Ollama 实测（验证工具 `scripts/verify_llm_compat.py` 已就绪，DeepSeek / GLM 已实测通过）
+- IM 告警卡片直附 AI 根因摘要
 - 每季度审阅上游安全与核心修复，按需 cherry-pick 吸收（不做全量合并；依赖更新由 dependabot 自动化）
-- 海外 SaaS 集成（PagerDuty、ServiceNow、Slack 等）转为默认关闭的可选项
-- 国产大模型兼容矩阵：验证工具已就绪（`scripts/verify_llm_compat.py`），待接入各家 API key 实测并产出矩阵
-- 企业微信/飞书 @ 指定值班人（需开放平台 user_id 映射）
 
 ## 与上游 Keep 的关系
 
@@ -286,6 +295,12 @@
         <a>
             <img width="40" src="keep-ui/public/icons/netdata-icon.png" alt="Netdata"/><br/>
             Netdata
+        </a>
+    </td>
+    <td align="center" width="150">
+        <a>
+            <img width="40" src="keep-ui/public/icons/nightingale-icon.png" alt="Nightingale"/><br/>
+            Nightingale（夜莺）
         </a>
     </td>
     <td align="center" width="150">
@@ -915,6 +930,26 @@ workflow:
               value: results.ticket_url
 ```
 
+## AI 助手、MCP 与 Skill 接入
+
+除了 Web 界面，更夫把核心能力开放给 AI Agent 生态：
+
+- **Web 端全局更夫 AI 助手**：任意页面右下角悬浮抽屉，支持自然语言查告警、查事件、排值班；创建工作流、执行工作流等**写操作会弹出二次确认卡片**，确认后才落库执行
+- **独立 MCP Server（`gengfu_mcp/`）**：13 个精选工具（查询告警/事件/工作流/值班状态、生成通知工作流、更新事件、触发 AI 关联等），变更类工具默认 `confirm=False` 写保护；与主仓 `pydantic v1` 依赖解耦，支持 `stdio` 与 `streamable-http` 两种传输，透传 `X-Keep-Group-Id` 业务组隔离
+
+```bash
+# 安装并启动（stdio，默认）
+pip install -e ./gengfu_mcp
+python -m gengfu_mcp --transport stdio
+
+# Streamable HTTP（端点 http://127.0.0.1:8765/mcp）
+python -m gengfu_mcp --transport streamable-http --host 127.0.0.1 --port 8765
+```
+
+- **3 个标准运维 Skill（`skills/`）**：`gengfu-onboard`（10 分钟接入向导）、`gengfu-triage`（值班故障排查 SOP）、`gengfu-workflow-author`（工作流 YAML/CEL 专家规范），可安装到 Claude Code / Cursor / ZCode
+
+详细的环境变量、客户端配置与工具清单见 [`gengfu_mcp/README.md`](./gengfu_mcp/README.md)、[`skills/README.md`](./skills/README.md) 与文档站 [MCP 与 Agent Skill 专题](https://fadewalk.github.io/gengfu/mcp-skills)。
+
 ## 企业就绪
 
 - **以开发者为先** - 现代 REST API、原生 SDK 与全面的文档，实现无缝集成
@@ -936,13 +971,21 @@ docker compose up -d
 
 > 📖 **[中文快速上手：10 分钟从安装到收到第一条钉钉告警](https://fadewalk.github.io/gengfu/quickstart)**
 > 🌙 **[接入夜莺 Nightingale](https://fadewalk.github.io/gengfu/nightingale)** —— 监控交给夜莺们，告警之后的事交给更夫
-> 🗓️ **[值班排班路线](https://fadewalk.github.io/gengfu/oncall-roadmap)** —— 轻量排班 + 工作流动态解析（路线征集中）
+> 🗓️ **[值班排班路线](https://fadewalk.github.io/gengfu/oncall-roadmap)** —— 轻量排班 + 工作流动态解析（P1-P3 已落地）
+> 📊 **[效能大盘与告警订阅](https://fadewalk.github.io/gengfu/operations-and-subscriptions)** —— 降噪漏斗 / MTTR / MTTA 运营视角
+> 🤖 **[MCP 与 Agent Skill](https://fadewalk.github.io/gengfu/mcp-skills)** —— `gengfu_mcp` + 3 个标准运维 Skill
+
+想立刻看效果？用内置演练脚本一键推送约 36 条中文级联故障风暴（支付链路 / 主库连接池 / 夜莺业务组三场景），体验指纹去重、事件收敛与效能大盘：
+
+```bash
+python scripts/simulate_gengfu_storm.py --check-health --create-rule --scenario all
+```
 
 **生产环境建议**：
 
 - 认证：设置 `AUTH_TYPE=LDAP` 并填入 `LDAP_URL` / `LDAP_BASE_DN` 等环境变量对接企业 AD/OpenLDAP（所有变量见 compose 文件内注释）
 - 数据库：注释 SQLite 连接串，启用 MySQL 段
-- 集成目录默认隐藏了 54 个海外 SaaS（`KEEP_DEFAULT_HIDDEN_PROVIDERS` 可整体覆盖），钉钉、企业微信、飞书、Zabbix、Prometheus、Grafana 等国内常用集成开箱可见
+- 集成目录默认隐藏了 55 个海外 SaaS/云服务（常量 `GENGFU_DEFAULT_HIDDEN_PROVIDERS`，环境变量 `KEEP_DEFAULT_HIDDEN_PROVIDERS` 可整体覆盖），钉钉、企业微信、飞书、夜莺、Zabbix、Prometheus、Grafana 等国内常用集成开箱可见
 
 ## 入门指南（源码开发）
 

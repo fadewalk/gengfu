@@ -64,7 +64,15 @@ export default defineConfig({
       { text: '首页', link: '/' },
       { text: '快速上手', link: '/quickstart' },
       { text: '接入夜莺', link: '/nightingale' },
-      { text: '夜莺能力对标', link: '/nightingale-benchmark' },
+      {
+        text: '专题指南',
+        items: [
+          { text: '效能大盘与订阅', link: '/operations-and-subscriptions' },
+          { text: 'MCP 与 Skill 接入', link: '/mcp-skills' },
+          { text: '值班排班路线', link: '/oncall-roadmap' },
+          { text: '夜莺能力对标', link: '/nightingale-benchmark' },
+        ],
+      },
       {
         text: '使用文档',
         items: [

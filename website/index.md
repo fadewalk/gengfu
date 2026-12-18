@@ -18,23 +18,23 @@ hero:
 
 features:
   - icon: 🔍
-    title: 统一视图
-    details: 所有告警与事件的最佳可定制界面，一屏掌握全局。
-  - icon: 🛠️
-    title: 告警降噪
-    details: 去重、关联、过滤与丰富，把告警风暴收敛成可处理的事件。
+    title: 告警降噪与统一视图
+    details: 去重、关联、过滤与丰富，把告警风暴收敛成可处理的事件，一屏掌握全局。
+  - icon: 🌙
+    title: 夜莺原生 Provider
+    details: 夜莺告警经 webhook 直达，字段映射、恢复与认领开箱即用；Prometheus / Zabbix / 云监控同样可接。
   - icon: 📣
-    title: 国内 IM 直达
-    details: 钉钉（加签/关键词）、企业微信（@手机号）、飞书（签名/卡片）原生 Provider，值班通知发给对的人。
-  - icon: 🤖
-    title: AI 事件分析
-    details: AI 驱动的告警关联、事件摘要与中文报告，OpenAI 兼容接口直连 DeepSeek / Qwen / GLM 等国产模型。
-  - icon: 🏢
-    title: 内网私有化
-    details: LDAP 认证、无 Redis 降级运行、VictoriaMetrics 监控栈，企业内网开箱即用。
-  - icon: 🔄
-    title: 深度集成与自动化
-    details: 与监控工具双向同步，声明式工作流引擎自动处置，支持 GitHub Actions 形式的自动化。
+    title: 通知向导
+    details: 钉钉（加签/关键词）、企业微信（@手机号）、飞书（签名/卡片）原生 Provider，向导式配置值班触达。
+  - icon: 🔔
+    title: 个人订阅与效能大盘
+    details: 按人订阅关注的告警来源，个人效能大盘量化事件处理量与响应时长。
+  - icon: 🗓️
+    title: 排班替班与多级升级
+    details: 值班排班与替班登记，超时未认领逐级升级，告警始终找得到人。
+  - icon: 🧩
+    title: MCP Server 与 AI 助手
+    details: 内置 MCP Server 与 3 个标准 Skill，DeepSeek / Qwen / GLM 直连，全局 AI 助手查告警、出报告、处置事件。
 ---
 
 ## 定位与边界
@@ -45,8 +45,8 @@ features:
 监控层（夜莺 / Prometheus / Zabbix / 云监控 / 日志系统）
         │  webhook / API 接入
         ▼
-更夫：接入汇聚 → 去重降噪关联 → 值班与通知（钉钉 / 企微 / 飞书）
-        → 事件管理 → AI 分析与报告 → 工作流自动化处置
+更夫：接入汇聚 → 去重降噪关联 → 排班与多级升级通知（钉钉 / 企微 / 飞书）
+        → 个人订阅与效能大盘 → 事件管理 → AI 分析与报告 → MCP / AI 助手 → 工作流自动化处置
 ```
 
 ## 产品一览
@@ -62,7 +62,7 @@ features:
 这个空档就是更夫的立足点：**以 MIT 协议的 Keep 为底座，做一款中国企业场景真正可用的开源告警聚合与 AI 事件管理平台。** 中文化只是第一层，核心是补上国内生态的三块短板：国内 IM 触达、国产大模型接入、内网私有化部署。
 
 ::: tip 推荐上手路径
-[快速上手](/quickstart)（10 分钟从安装到收到第一条钉钉告警）→ [接入夜莺](/nightingale) → [值班排班路线](/oncall-roadmap)
+[快速上手](/quickstart)（10 分钟从安装到收到第一条钉钉告警）→ [接入夜莺](/nightingale) → [值班排班路线](/oncall-roadmap) → [效能大盘与订阅](/operations-and-subscriptions) → [MCP 与 Skill 接入](/mcp-skills)
 :::
 
 ## 与上游 Keep 的关系
