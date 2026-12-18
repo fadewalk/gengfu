@@ -1,0 +1,45 @@
+workflow:
+  id: gengfu-self-heal-http
+  name: 更夫 · 磁盘告警自愈（HTTP 触发）
+  description: >
+    磁盘类 critical 告警先调用运维自愈接口（HTTP POST，失败不阻断流程，注意 URL
+    需避开 SSRF 黑名单如 localhost / 169.254.169.254），再把自愈执行结果推送到钉钉，
+    并提醒人工复核自愈效果。需在集成页安装钉钉机器人（实例名 dingtalk）。
+  triggers:
+    - type: alert
+      cel: severity == "critical" && (name.contains("Disk") || name.contains("磁盘"))
+  steps:
+    - name: trigger-self-heal
+      provider:
+        type: http
+        with:
+          method: POST
+          url: "https://ops.example.com/api/self-heal"
+          fail_on_error: false
+          body:
+            alert_name: "{{ alert.name }}"
+            service: "{{ alert.service }}"
+            entity: "{{ alert.entity }}"
+            description: "{{ alert.description }}"
+            severity: "{{ alert.severity }}"
+  actions:
+    - name: notify-self-heal-result
+      provider:
+        type: dingtalk
+        config: "{{ providers.dingtalk }}"
+        with:
+          title: "🛠 自愈执行结果：{{ alert.name }}"
+          message: |
+            **{{ alert.name }}**
+
+            - 严重度: {{ alert.severity }}
+            - 主机: {{ alert.entity }}
+            - 描述: {{ alert.description }}
+
+            自愈接口已触发，执行结果如下（status_code = {{ steps.trigger-self-heal.results.status_code }}）：
+
+            ```
+            {{ steps.trigger-self-heal.results.body }}
+            ```
+
+            > 请人工复核自愈效果，确认磁盘水位恢复正常；自愈失败时需立即介入处理。

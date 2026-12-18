@@ -1,0 +1,32 @@
+workflow:
+  id: gengfu-alert-oncall-wecom
+  name: 更夫 · 值班告警企业微信通知（含认领）
+  description: >
+    告警推送到企业微信群并 @ 当前值班人（按值班组手机号解析），消息附认领链接——
+    值班人点开即可认领，认领状态供「值班升级」工作流检查。注意：传入 at_mobiles
+    时企微机器人会自动降级为纯文本消息（丢弃 title、不渲染 Markdown 粗体），故正文
+    使用纯文本友好格式。需先在设置页「值班管理」配置值班组，并安装企业微信机器人
+    （实例名 wecom）。
+  triggers:
+    - type: alert
+      cel: severity in ["critical", "warning"]
+  actions:
+    - name: notify-oncall
+      provider:
+        type: wecom
+        config: "{{ providers.wecom }}"
+        with:
+          title: "{{ alert.name }}"
+          message: |
+            【{{ alert.name }}】
+
+            - 严重度: {{ alert.severity }}
+            - 环境: {{ alert.environment }}
+            - 描述: {{ alert.description }}
+
+            值班人: {{ keep.oncall_current("支付值班") }}
+
+            认领这条告警（点击或复制到浏览器打开）:
+            {{ keep.oncall_ack_link("支付值班", alert.name) }}
+          # 传 at_mobiles 后自动降级为纯文本消息：title 被丢弃，正文不渲染 Markdown 粗体
+          at_mobiles: "{{ keep.oncall_phone(\"支付值班\") }}"

@@ -1,0 +1,52 @@
+workflow:
+  id: gengfu-alert-oncall-feishu
+  name: 更夫 · 值班告警飞书通知（含认领）
+  description: >
+    告警以飞书卡片推送并按值班组邮箱 @ 当前值班人，卡片按钮直达认领链接——
+    值班人点开即可认领，认领状态供「值班升级」工作流检查。需先在设置页「值班管理」
+    配置值班组，并安装飞书机器人（实例名 feishu）。
+  triggers:
+    - type: alert
+      cel: severity in ["critical", "warning"]
+  actions:
+    - name: notify-oncall-critical
+      if: "{{ severity }} == critical"
+      provider:
+        type: feishu
+        config: "{{ providers.feishu }}"
+        with:
+          title: "🔴 {{ alert.name }}"
+          message: |
+            **{{ alert.name }}**
+
+            - 严重度: {{ alert.severity }}
+            - 环境: {{ alert.environment }}
+            - 服务: {{ alert.service }}
+            - 描述: {{ alert.description }}
+
+            > 值班人: {{ keep.oncall_current("支付值班") }}
+
+            **[✓ 认领这条告警]({{ keep.oncall_ack_link("支付值班", alert.name) }})**
+          color: red
+          link_url: "{{ keep.oncall_ack_link(\"支付值班\", alert.name) }}"
+          at_emails: "{{ keep.oncall_email(\"支付值班\") }}"
+    - name: notify-oncall-warning
+      if: "{{ severity }} == warning"
+      provider:
+        type: feishu
+        config: "{{ providers.feishu }}"
+        with:
+          title: "🟠 {{ alert.name }}"
+          message: |
+            **{{ alert.name }}**
+
+            - 严重度: {{ alert.severity }}
+            - 环境: {{ alert.environment }}
+            - 描述: {{ alert.description }}
+
+            > 值班人: {{ keep.oncall_current("支付值班") }}
+
+            **[✓ 认领这条告警]({{ keep.oncall_ack_link("支付值班", alert.name) }})**
+          color: orange
+          link_url: "{{ keep.oncall_ack_link(\"支付值班\", alert.name) }}"
+          at_emails: "{{ keep.oncall_email(\"支付值班\") }}"
