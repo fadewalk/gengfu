@@ -39,6 +39,7 @@ from keep.api.routes import (
     ai,
     ai_settings,
     alerts,
+    analytics,
     dashboard,
     deduplications,
     extraction,
@@ -48,6 +49,7 @@ from keep.api.routes import (
     incidents,
     maintenance,
     mapping,
+    notification_wizard,
     schedules,
     ack,
     metrics,
@@ -58,6 +60,7 @@ from keep.api.routes import (
     rules,
     settings,
     status,
+    subscriptions,
     tags,
     topology,
     whoami,
@@ -346,7 +349,16 @@ def get_app(
     app.include_router(facets.router, prefix="/{entity_name}/facets", tags=["facets"])
     app.include_router(cel.router, prefix="/cel", tags=["cel"])
     app.include_router(
+        notification_wizard.router,
+        prefix="/notification-wizard",
+        tags=["notification-wizard"],
+    )
+    app.include_router(
         provider_images.router, prefix="/provider-images", tags=["provider-images"]
+    )
+    app.include_router(analytics.router, prefix="/analytics", tags=["analytics"])
+    app.include_router(
+        subscriptions.router, prefix="/subscriptions", tags=["subscriptions"]
     )
     # if its single tenant with authentication, add signin endpoint
     logger.info(f"Starting Gengfu with authentication type: {AUTH_TYPE}")

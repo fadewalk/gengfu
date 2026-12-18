@@ -5,8 +5,8 @@ import { LinkWithIcon } from "components/LinkWithIcon";
 import { Mapping, Rules, Workflows, ExportIcon } from "components/icons";
 import { Session } from "next-auth";
 import { Disclosure } from "@headlessui/react";
-import { IoChevronUp } from "react-icons/io5";
-import { TbTopologyRing } from "react-icons/tb";
+import { IoChevronUp, IoNotificationsOutline } from "react-icons/io5";
+import { TbTopologyRing, TbReportAnalytics } from "react-icons/tb";
 import { FaVolumeMute } from "react-icons/fa";
 import { IoMdGitMerge } from "react-icons/io";
 import { useTopology } from "@/app/(keep)/topology/model/useTopology";
@@ -189,6 +189,25 @@ export const NoiseReductionLinks = ({ session }: NoiseReductionLinksProps) => {
             </LinkWithIcon>
           </li>
         </TogglableLink>
+        {/* 效能运营大盘 / 个人告警订阅：固定导航入口，不受租户隐藏配置控制 */}
+        <li>
+          <LinkWithIcon
+            href="/operations"
+            icon={TbReportAnalytics}
+            testId="operations"
+          >
+            <Subtitle className="text-xs">{t("operations")}</Subtitle>
+          </LinkWithIcon>
+        </li>
+        <li>
+          <LinkWithIcon
+            href="/subscriptions"
+            icon={IoNotificationsOutline}
+            testId="subscriptions"
+          >
+            <Subtitle className="text-xs">{t("subscriptions")}</Subtitle>
+          </LinkWithIcon>
+        </li>
         <TogglableLink
           disabledConfigKey={noiseReductionKeys.HIDE_NAVBAR_AI_PLUGINS}
         >

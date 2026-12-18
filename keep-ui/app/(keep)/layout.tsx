@@ -15,6 +15,7 @@ import "@/app/globals.css";
 import "react-toastify/dist/ReactToastify.css";
 import { PostHogPageView } from "@/shared/ui/PostHogPageView";
 import { WorkflowModalProvider } from "@/features/workflows/manual-run-workflow";
+import { GlobalGengfuAssistant } from "@/features/ai-assistant/GlobalGengfuAssistant";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages } from "next-intl/server";
 
@@ -64,6 +65,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
                         )}
                       <ToastContainer />
                     </main>
+                    <GlobalGengfuAssistant />
                   </WorkflowModalProvider>
                 </TopologyPollingContextProvider>
               </NextAuthProvider>

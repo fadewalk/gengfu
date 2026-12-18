@@ -21,6 +21,7 @@ from keep.api.alert_deduplicator.alert_deduplicator import AlertDeduplicator
 from keep.api.bl.enrichments_bl import EnrichmentsBl
 from keep.api.bl.incidents_bl import IncidentBl
 from keep.api.bl.maintenance_windows_bl import MaintenanceWindowsBl
+from keep.api.bl.subscriptions import dispatch_subscriptions_for_events
 from keep.api.consts import KEEP_CORRELATION_ENABLED, MAINTENANCE_WINDOW_ALERT_STRATEGY, fingerprints_for_poll_payload
 from keep.api.core.db import (
     bulk_upsert_alert_fields,
@@ -559,6 +560,37 @@ def __handle_formatted_events(
         except Exception:
             logger.exception(
                 "Failed to run workflows based on alerts",
+                extra={
+                    "provider_type": provider_type,
+                    "num_of_alerts": len(formatted_events),
+                    "provider_id": provider_id,
+                    "tenant_id": tenant_id,
+                },
+            )
+
+    # 个人告警订阅分发（独立 span，防穿透：失败只记日志与统计，不影响主链路）
+    with tracer.start_as_current_span("process_event_dispatch_subscriptions"):
+        try:
+            if enriched_formatted_events and all(
+                isinstance(event, AlertDto) for event in enriched_formatted_events
+            ):
+                dispatch_stats = dispatch_subscriptions_for_events(
+                    tenant_id,
+                    enriched_formatted_events,
+                    session=session,
+                )
+                logger.info(
+                    "Alert subscriptions dispatched",
+                    extra={
+                        "tenant_id": tenant_id,
+                        "provider_type": provider_type,
+                        "provider_id": provider_id,
+                        **dispatch_stats,
+                    },
+                )
+        except Exception:
+            logger.exception(
+                "Failed to dispatch alert subscriptions",
                 extra={
                     "provider_type": provider_type,
                     "num_of_alerts": len(formatted_events),
