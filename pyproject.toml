@@ -1,6 +1,6 @@
 [tool.poetry]
 name = "gengfu"
-version = "0.1.7"
+version = "0.2.0"
 description = "更夫：面向中国企业场景的 AIOps 告警聚合与事件管理平台（基于 keephq/keep）"
 authors = ["Gengfu Contributors", "Keep Alerting LTD"]
 packages = [{include = "keep"}]
