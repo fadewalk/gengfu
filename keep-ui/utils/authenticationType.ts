@@ -20,3 +20,36 @@ export const NO_AUTH = "NO_AUTH";
 
 export const NoAuthUserEmail = "keep";
 export const NoAuthTenant = "keep";
+
+/**
+ * Normalizes a raw AUTH_TYPE value (e.g. process.env.AUTH_TYPE) into a valid
+ * AuthType enum value, applying the same backward compatibility mapping as
+ * shared/lib/server/getConfig.ts:
+ *   MULTI_TENANT -> AuthType.AUTH0
+ *   SINGLE_TENANT -> AuthType.DB
+ *   NO_AUTH (any case) -> AuthType.NOAUTH
+ * Missing or unknown values default to AuthType.NOAUTH, so out-of-the-box
+ * docker deployments that pass AUTH_TYPE=NO_AUTH are not asked to sign in.
+ */
+export function normalizeAuthType(
+  authType: string | undefined | null
+): AuthType {
+  const normalized = authType?.trim().toUpperCase();
+
+  if (normalized === MULTI_TENANT) {
+    return AuthType.AUTH0;
+  }
+  if (normalized === SINGLE_TENANT) {
+    return AuthType.DB;
+  }
+  if (normalized === NO_AUTH) {
+    return AuthType.NOAUTH;
+  }
+  if (
+    normalized &&
+    (Object.values(AuthType) as string[]).includes(normalized)
+  ) {
+    return normalized as AuthType;
+  }
+  return AuthType.NOAUTH;
+}

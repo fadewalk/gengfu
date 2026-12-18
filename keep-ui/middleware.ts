@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { getApiURL } from "@/utils/apiUrl";
 import { config as authConfig } from "@/auth.config";
 import NextAuth from "next-auth";
-import { AuthType } from "@/utils/authenticationType";
+import { AuthType, normalizeAuthType } from "@/utils/authenticationType";
 
 const { auth } = NextAuth(authConfig);
 
@@ -16,7 +16,11 @@ function isMobileDevice(userAgent: string): boolean {
 export const middleware = auth(async (request) => {
   const { pathname, searchParams } = request.nextUrl;
 
-  const authType = process.env.AUTH_TYPE || AuthType.NOAUTH;
+  // Normalize AUTH_TYPE with the same backward compatibility mapping as
+  // getConfig.ts (NO_AUTH -> NOAUTH, SINGLE_TENANT -> DB, MULTI_TENANT ->
+  // AUTH0, default NOAUTH). Without this, docker-compose files passing
+  // AUTH_TYPE=NO_AUTH would wrongly redirect users to /signin.
+  const authType = normalizeAuthType(process.env.AUTH_TYPE);
 
   // Handle /backend/ proxy rewrites BEFORE auth checks so NOAUTH mode works.
   // When AUTH_TYPE=NOAUTH, the early return below would skip this rewrite.
