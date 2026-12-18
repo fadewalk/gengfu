@@ -4,15 +4,22 @@
 
 模拟 30～40 条逼真的中文微服务级联故障风暴（默认全部约 36 条），推送到更夫告警接入端点：
 
-- 默认（--source prometheus）：
-    Prometheus Alertmanager Webhook 格式 -> POST {api_url}/alerts/event/prometheus
+- 默认（--source auto）：
+    prometheus / db-pool 场景：Prometheus Alertmanager Webhook 格式
+        -> POST {api_url}/alerts/event/prometheus
+    nightingale 场景：夜莺（Nightingale n9e）原生载荷
+        -> POST {api_url}/alerts/event/nightingale（原生夜莺 Provider 端点）
 - --source webhook：
-    夜莺（Nightingale n9e）风格 JSON 载荷 -> POST {api_url}/alerts/event/webhook
+    AlertDto 兼容平铺 JSON -> POST {api_url}/alerts/event（通用接入端点）
+
+注意：绝不推 POST /alerts/event/webhook —— webhook Provider 是出站通知 Provider、
+未实现 _format_alert，推过去会在异步 process_event 里静默抛 NotImplementedError
+导致告警丢失（E2E 真机测试发现的 Bug #1）。
 
 场景（--scenario）：
   payment-cascade  支付链路级联：Redis 超时 -> 支付核心连接池打满 -> 订单接口 502（14 条）
   db-pool          主库连接池耗尽与慢查询：锁等待 / 主从延迟 / 慢 SQL（12 条）
-  nightingale      夜莺 busigroup 业务组格式告警（固定走 Webhook 端点，10 条）
+  nightingale      夜莺 busigroup 业务组格式告警（固定走原生夜莺端点，10 条）
   all              全部场景，约 36 条（默认）
 
 认证与分组透传（与仓库现状对齐）：
@@ -75,9 +82,10 @@ SCENARIO_GUIDES = {
         "  （根因通常在最先触发的 2~3 条）。"
     ),
     "nightingale": (
-        "场景三：夜莺 busigroup 业务组格式告警（10 条，固定走 Webhook 端点）\n"
+        "场景三：夜莺 busigroup 业务组格式告警（10 条，固定走原生夜莺端点）\n"
         "  夜莺（n9e）按业务组（支付业务组/基础架构组/电商业务组/数据平台组）推送告警。\n"
-        "  预期演练效果：验证夜莺载荷经 /alerts/event/webhook 的通用接入与中文展示。"
+        "  预期演练效果：验证夜莺载荷经 POST /alerts/event/nightingale 的原生接入\n"
+        "  （自动解析 busigroup/severity_s/is_recovered）与中文展示。"
     ),
 }
 
@@ -276,9 +284,10 @@ def build_prometheus_alert(entry, storm_id, environment):
 
 
 def build_nightingale_event(entry, storm_id, environment, seq):
-    """构造夜莺（n9e）busigroup 业务组格式 Webhook 载荷。
+    """构造夜莺（n9e）busigroup 业务组格式原生载荷。
 
-    推送到 /alerts/event/webhook（通用 provider，AlertDto extra=allow）。
+    默认推送到原生端点 /alerts/event/nightingale（NightingaleProvider
+    自动解析 rule_name/severity_s/is_recovered/trigger_time/labels）。
     顶层保留 Keep 友好字段（name/severity/status/service），labels 携带
     夜莺原生 busigroup 业务组标签。
     """
@@ -313,8 +322,31 @@ def build_nightingale_event(entry, storm_id, environment, seq):
     }
 
 
+def to_generic_alert_payload(payload):
+    """--source webhook 模式：补齐 AlertDto 必填/兼容字段。
+
+    Bug 修复：绝不再推 /alerts/event/webhook —— webhook Provider 是出站通知
+    Provider、未实现 _format_alert，推过去会在异步 process_event 里静默抛
+    NotImplementedError 丢告警。改为推通用入口 POST /alerts/event，要求
+    AlertDto 兼容字段：name/severity/status/description/service/environment/
+    source=["webhook"]/labels/fingerprint（id 与 lastReceived 为必填）。
+    """
+    generic = dict(payload)
+    generic.setdefault("id", str(generic.get("event_id") or uuid.uuid4().hex))
+    generic.setdefault(
+        "lastReceived",
+        time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime()),
+    )
+    generic["source"] = ["webhook"]
+    generic.setdefault("fingerprint", uuid.uuid4().hex)
+    return generic
+
+
 def build_webhook_alert_from_prometheus(entry, storm_id, environment):
-    """--source webhook 时，把 Prometheus 场景告警转成夜莺风格平铺 JSON。"""
+    """--source webhook 时，把 Prometheus 场景告警转成平铺 JSON。
+
+    经 to_generic_alert_payload 补齐后推通用入口 /alerts/event。
+    """
     alertname, service, severity, team, instance, summary, description = entry
     busigroup = "支付业务组" if service in (
         "payment-gateway", "payment-core", "order-api", "trade-service",
@@ -328,7 +360,7 @@ def build_webhook_alert_from_prometheus(entry, storm_id, environment):
         "status": "firing",
         "service": service,
         "environment": environment,
-        "source": ["nightingale"],
+        "source": ["webhook"],
         "event_id": int(time.time()),
         "rule_name": alertname,
         "event_status": "triggering",
@@ -355,15 +387,20 @@ def build_storm(args):
         if args.scenario == "all" else [args.scenario]
 
     prometheus_endpoint = api_url + "/alerts/event/prometheus"
-    webhook_endpoint = api_url + "/alerts/event/webhook"
+    nightingale_endpoint = api_url + "/alerts/event/nightingale"
+    # Bug 修复：--source webhook 改推通用入口 /alerts/event（AlertDto 兼容），
+    # 绝不再推 /alerts/event/webhook（webhook Provider 未实现 _format_alert，
+    # 推过去会在异步 process_event 里静默抛 NotImplementedError 丢告警）。
+    generic_endpoint = api_url + "/alerts/event"
 
     for scenario in scenarios:
         if scenario == "payment-cascade":
             for entry in PAYMENT_CASCADE:
                 if args.source == "webhook":
-                    tasks.append((scenario, webhook_endpoint,
-                                  build_webhook_alert_from_prometheus(
-                                      entry, storm_id, args.environment),
+                    tasks.append((scenario, generic_endpoint,
+                                  to_generic_alert_payload(
+                                      build_webhook_alert_from_prometheus(
+                                          entry, storm_id, args.environment)),
                                   entry[0]))
                 else:
                     tasks.append((scenario, prometheus_endpoint,
@@ -373,21 +410,30 @@ def build_storm(args):
         elif scenario == "db-pool":
             for entry in DB_POOL:
                 if args.source == "webhook":
-                    tasks.append((scenario, webhook_endpoint,
-                                  build_webhook_alert_from_prometheus(
-                                      entry, storm_id, args.environment),
+                    tasks.append((scenario, generic_endpoint,
+                                  to_generic_alert_payload(
+                                      build_webhook_alert_from_prometheus(
+                                          entry, storm_id, args.environment)),
                                   entry[0]))
                 else:
                     tasks.append((scenario, prometheus_endpoint,
                                   build_prometheus_alert(
                                       entry, storm_id, args.environment),
                                   entry[0]))
-        else:  # nightingale：夜莺业务组格式，固定走 webhook 端点
+        else:  # nightingale：夜莺业务组格式，固定走原生夜莺端点
             for seq, entry in enumerate(NIGHTINGALE, start=1):
-                tasks.append((scenario, webhook_endpoint,
-                              build_nightingale_event(
-                                  entry, storm_id, args.environment, seq),
-                              entry[0]))
+                if args.source == "webhook":
+                    tasks.append((scenario, generic_endpoint,
+                                  to_generic_alert_payload(
+                                      build_nightingale_event(
+                                          entry, storm_id, args.environment,
+                                          seq)),
+                                  entry[0]))
+                else:
+                    tasks.append((scenario, nightingale_endpoint,
+                                  build_nightingale_event(
+                                      entry, storm_id, args.environment, seq),
+                                  entry[0]))
     return storm_id, tasks
 
 
@@ -536,11 +582,14 @@ def main():
         help="演练场景（默认 all，全部约 36 条）",
     )
     parser.add_argument(
-        "--source", dest="source", choices=["prometheus", "webhook"],
-        default="prometheus",
-        help="推送通道：prometheus=Alertmanager {alerts:[...]} 格式推 "
-             "/alerts/event/prometheus（默认）；webhook=夜莺 JSON 载荷推 "
-             "/alerts/event/webhook；夜莺场景固定走 webhook 端点",
+        "--source", dest="source", choices=["auto", "prometheus", "webhook"],
+        default="auto",
+        help="推送通道（默认 auto）：auto=prometheus/db-pool 场景推 "
+             "/alerts/event/prometheus、nightingale 场景推原生 "
+             "/alerts/event/nightingale；prometheus=强制 Alertmanager "
+             "{alerts:[...]} 格式（夜莺场景仍走原生夜莺端点）；"
+             "webhook=全部推通用入口 /alerts/event（AlertDto 兼容字段，"
+             "不再推没有 _format_alert 的 /alerts/event/webhook）",
     )
     parser.add_argument(
         "--delay", dest="delay", type=float, default=0.05,

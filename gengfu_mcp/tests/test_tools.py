@@ -552,17 +552,128 @@ class TestReadTools:
         result = gengfu_get_oncall_status(None, client=client)
         assert len(result["schedules"]) == 1 and len(calls) == 1
 
-    def test_list_templates_gengfu_filter(self):
+    def test_list_templates_only_gengfu_filters_locally_with_empty_cel(self):
+        """Bug 回归：后端 CEL 不匹配 workflow.id，only_gengfu 必须本地过滤（cel=""）。"""
+        backend_results = [
+            {  # 更夫模板：中文 workflow.name，id 为 gengfu-*
+                "name": "gengfu-dingtalk-notify",
+                "workflow_raw_id": "gengfu-dingtalk-notify",
+                "workflow": {"id": "gengfu-dingtalk-notify",
+                             "name": "更夫 · 告警通知（钉钉）",
+                             "description": "把 critical 告警推送到钉钉值班群"},
+                "is_recommended": True, "origin": "gengfu",
+            },
+            {
+                "name": "gengfu-escalation",
+                "workflow_raw_id": "gengfu-escalation",
+                "workflow": {"id": "gengfu-escalation",
+                             "name": "更夫 · 超时未认领升级",
+                             "description": "30 分钟未认领自动升级值班链"},
+                "is_recommended": True, "origin": "gengfu",
+            },
+            {  # 上游模板：不含 gengfu 标记
+                "name": "some-upstream",
+                "workflow_raw_id": "some-upstream",
+                "workflow": {"id": "some-upstream", "name": "GitHub Issues",
+                             "description": "create github issues from alerts"},
+                "is_recommended": False, "origin": "upstream",
+            },
+        ]
         client, calls = make_client(
-            lambda r: json_response({"count": 1, "results": [{"name": "gengfu-1"}]})
+            lambda r: json_response(
+                {"count": len(backend_results), "results": backend_results}
+            )
+        )
+        from gengfu_mcp.tools import gengfu_list_templates
+
+        result = gengfu_list_templates(client=client)  # only_gengfu 默认 True
+        body = __import__("json").loads(calls[0].content)
+        # 后端 CEL 只匹配中文 name/description，不含 workflow.id（gengfu-*），
+        # 因此必须请求 cel="" 拉全量后本地过滤
+        assert body["cel"] == ""
+        assert body["offset"] == 0 and body["limit"] >= 100
+        assert result["ok"] and result["count"] == 2
+        assert [t["workflow_raw_id"] for t in result["templates"]] == [
+            "gengfu-dingtalk-notify", "gengfu-escalation",
+        ]
+
+    def test_list_templates_only_gengfu_keyword_filters_locally(self):
+        backend_results = [
+            {"name": "gengfu-dingtalk-notify", "workflow_raw_id": "gengfu-dingtalk-notify",
+             "workflow": {"name": "更夫 · 告警通知（钉钉）",
+                          "description": "把 critical 告警推送到钉钉值班群"},
+             "is_recommended": True, "origin": "gengfu"},
+            {"name": "gengfu-escalation", "workflow_raw_id": "gengfu-escalation",
+             "workflow": {"name": "更夫 · 超时未认领升级",
+                          "description": "30 分钟未认领自动升级"},
+             "is_recommended": True, "origin": "gengfu"},
+        ]
+        client, calls = make_client(
+            lambda r: json_response(
+                {"count": len(backend_results), "results": backend_results}
+            )
         )
         from gengfu_mcp.tools import gengfu_list_templates
 
         result = gengfu_list_templates(keyword="DINGTALK", client=client)
         body = __import__("json").loads(calls[0].content)
-        assert 'name.contains("gengfu")' in body["cel"]
+        assert body["cel"] == ""  # keyword 也走本地过滤
+        assert result["count"] == 1
+        assert result["templates"][0]["workflow_raw_id"] == "gengfu-dingtalk-notify"
+
+        result2 = gengfu_list_templates(keyword="升级", client=client)
+        assert result2["count"] == 1
+        assert result2["templates"][0]["workflow_raw_id"] == "gengfu-escalation"
+
+    def test_list_templates_only_gengfu_keyword_no_match_returns_zero(self):
+        backend_results = [
+            {"name": "some-upstream", "workflow_raw_id": "some-upstream",
+             "workflow": {"name": "GitHub Issues", "description": "github"},
+             "is_recommended": False, "origin": "upstream"},
+        ]
+        client, _ = make_client(
+            lambda r: json_response(
+                {"count": len(backend_results), "results": backend_results}
+            )
+        )
+        from gengfu_mcp.tools import gengfu_list_templates
+
+        result = gengfu_list_templates(keyword="github", client=client)
+        assert result["ok"] and result["count"] == 0 and result["templates"] == []
+
+    def test_list_templates_only_gengfu_slices_to_limit(self):
+        backend_results = [
+            {"name": f"gengfu-t{i}", "workflow_raw_id": f"gengfu-t{i}",
+             "workflow": {"name": f"更夫 · 模板{i}"}, "is_recommended": True,
+             "origin": "gengfu"}
+            for i in range(3)
+        ]
+        client, _ = make_client(
+            lambda r: json_response(
+                {"count": len(backend_results), "results": backend_results}
+            )
+        )
+        from gengfu_mcp.tools import gengfu_list_templates
+
+        result = gengfu_list_templates(limit=2, client=client)
+        assert result["count"] == 2
+        assert [t["workflow_raw_id"] for t in result["templates"]] == [
+            "gengfu-t0", "gengfu-t1",
+        ]
+
+    def test_list_templates_not_only_gengfu_keeps_cel_search(self):
+        client, calls = make_client(
+            lambda r: json_response({"count": 1, "results": [{"name": "w1"}]})
+        )
+        from gengfu_mcp.tools import gengfu_list_templates
+
+        result = gengfu_list_templates(
+            keyword="DINGTALK", only_gengfu=False, client=client
+        )
+        body = __import__("json").loads(calls[0].content)
         assert 'name.contains("dingtalk") || description.contains("dingtalk")' in body["cel"]
-        assert result["templates"][0]["name"] == "gengfu-1"
+        assert "gengfu" not in body["cel"]
+        assert result["count"] == 1 and result["templates"] == [{"name": "w1"}]
 
 
 # ---------------------------------------------------------------------------

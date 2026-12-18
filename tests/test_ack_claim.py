@@ -70,3 +70,47 @@ class TestOncallClaimed:
             mock_has.assert_called_once()
             args = mock_has.call_args[0]
             assert args[1] == "支付值班" and args[2] == 15
+
+
+class TestAckRecentRouteOrder:
+    """Bug 回归：/recent 必须注册在通配 /{token} 之前，否则被吞掉返回 404 HTML。"""
+
+    def test_static_routes_registered_before_token_route(self):
+        from keep.api.routes.ack import router as ack_router
+
+        paths = [getattr(r, "path", None) for r in ack_router.routes]
+        assert "/recent" in paths and "/{token}" in paths
+        # 所有静态路由（/status /stats /recent）都必须排在通配 /{token} 之前
+        for static_path in ("/status", "/stats", "/recent"):
+            assert paths.index(static_path) < paths.index("/{token}"), (
+                f"{static_path} 必须注册在 /{{token}} 之前，当前顺序：{paths}"
+            )
+
+    def test_recent_returns_200_json_not_404_html(self):
+        from fastapi import FastAPI
+
+        from keep.api.core.db import get_session
+        from keep.api.routes.ack import router as ack_router
+        from keep.identitymanager.authenticatedentity import AuthenticatedEntity
+        from keep.identitymanager.authverifierbase import AuthVerifierBase
+
+        app = FastAPI()
+        app.include_router(ack_router, prefix="/ack")
+        entity = AuthenticatedEntity(tenant_id="keep", email="t@keep.dev", role="admin")
+        for route in app.routes:
+            dependant = getattr(route, "dependant", None)
+            if dependant is None:
+                continue
+            for dep in dependant.dependencies:
+                if isinstance(dep.call, AuthVerifierBase):
+                    app.dependency_overrides[dep.call] = lambda: entity
+
+        fake_session = MagicMock()
+        fake_session.exec.return_value.all.return_value = []
+        app.dependency_overrides[get_session] = lambda: fake_session
+
+        with TestClient(app) as client:
+            resp = client.get("/ack/recent", params={"schedule": "支付值班"})
+        assert resp.status_code == 200
+        assert resp.headers["content-type"].startswith("application/json")
+        assert resp.json() == {"schedule": "支付值班", "records": []}

@@ -510,6 +510,107 @@ class TestMetaRoute:
         assert data["schedules"][0]["name"] == "支付值班"
         assert data["schedules"][0]["current_oncall"] in ("张三", "李四")
 
+    def test_meta_current_oncall_applies_active_override(self, wizard_env):
+        """Bug 回归：存在生效中的 ScheduleOverride 时 current_oncall 返回替班人。"""
+        client, nw = wizard_env
+
+        from keep.api.models.db.schedule_override import ScheduleOverride
+
+        now = datetime.datetime.utcnow()
+        override = ScheduleOverride(
+            id=1,
+            tenant_id="keep",
+            schedule_id=1,
+            start_at=now - datetime.timedelta(hours=1),
+            end_at=now + datetime.timedelta(hours=1),
+            substitute_name="王五",
+            substitute_phone="13700000000",
+            substitute_email="wang@g.cn",
+        )
+
+        schedules_chain = MagicMock()
+        schedules_chain.filter.return_value.order_by.return_value.all.return_value = [
+            _make_schedule()
+        ]
+        overrides_chain = MagicMock()
+        overrides_chain.filter.return_value.all.return_value = [override]
+
+        def _query(model):
+            return overrides_chain if model is ScheduleOverride else schedules_chain
+
+        fake_session = MagicMock()
+        fake_session.query.side_effect = _query
+        client.app.dependency_overrides[nw.get_session] = lambda: fake_session
+
+        resp = client.get("/notification-wizard/meta")
+        assert resp.status_code == 200
+        schedule_item = resp.json()["schedules"][0]
+        assert schedule_item["current_oncall"] == "王五"
+        assert schedule_item["has_active_override"] is True
+
+    def test_meta_inactive_override_falls_back_to_rotation(self, wizard_env):
+        """调班不在生效窗口内时回退轮换结果，且 has_active_override 为 False。"""
+        client, nw = wizard_env
+
+        from keep.api.models.db.schedule_override import ScheduleOverride
+
+        now = datetime.datetime.utcnow()
+        expired = ScheduleOverride(
+            id=1,
+            tenant_id="keep",
+            schedule_id=1,
+            start_at=now - datetime.timedelta(days=2),
+            end_at=now - datetime.timedelta(days=1),
+            substitute_name="王五",
+        )
+
+        schedules_chain = MagicMock()
+        schedules_chain.filter.return_value.order_by.return_value.all.return_value = [
+            _make_schedule()
+        ]
+        overrides_chain = MagicMock()
+        overrides_chain.filter.return_value.all.return_value = [expired]
+
+        def _query(model):
+            return overrides_chain if model is ScheduleOverride else schedules_chain
+
+        fake_session = MagicMock()
+        fake_session.query.side_effect = _query
+        client.app.dependency_overrides[nw.get_session] = lambda: fake_session
+
+        resp = client.get("/notification-wizard/meta")
+        assert resp.status_code == 200
+        schedule_item = resp.json()["schedules"][0]
+        assert schedule_item["current_oncall"] in ("张三", "李四")
+        assert schedule_item["has_active_override"] is False
+
+    def test_meta_override_query_failure_silently_falls_back(self, wizard_env):
+        """ScheduleOverride 查询异常时静默回退 compute_current_member，不 500。"""
+        client, nw = wizard_env
+
+        from keep.api.models.db.schedule_override import ScheduleOverride
+
+        class _Boom:
+            def filter(self, *a, **k):
+                raise RuntimeError("db down")
+
+        schedules_chain = MagicMock()
+        schedules_chain.filter.return_value.order_by.return_value.all.return_value = [
+            _make_schedule()
+        ]
+
+        fake_session = MagicMock()
+        fake_session.query.side_effect = (
+            lambda model: _Boom() if model is ScheduleOverride else schedules_chain
+        )
+        client.app.dependency_overrides[nw.get_session] = lambda: fake_session
+
+        resp = client.get("/notification-wizard/meta")
+        assert resp.status_code == 200
+        schedule_item = resp.json()["schedules"][0]
+        assert schedule_item["current_oncall"] in ("张三", "李四")
+        assert schedule_item["has_active_override"] is False
+
 
 class TestPreviewRoute:
     def test_preview_no_persistence(self, wizard_env):

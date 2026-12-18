@@ -21,10 +21,11 @@ from keep.api.bl.notification_wizard import (
     NotificationWizardRequest,
     build_notification_workflow,
 )
-from keep.api.bl.schedules import compute_current_member
+from keep.api.bl.schedules import apply_schedule_override, compute_current_member
 from keep.api.core.db import get_session
 from keep.api.i18n import t
 from keep.api.models.db.schedule import Schedule
+from keep.api.models.db.schedule_override import ScheduleOverride
 from keep.identitymanager.authenticatedentity import AuthenticatedEntity
 from keep.identitymanager.identitymanagerfactory import IdentityManagerFactory
 from keep.providers.providers_service import ProvidersService
@@ -78,11 +79,31 @@ def get_notification_wizard_meta(
     schedule_items = []
     for schedule in schedules:
         current = compute_current_member(schedule, list(schedule.members), now=now)
+        # Bug 修复：应用当前生效的调班（ScheduleOverride），确保 current_oncall
+        # 与实际替班人一致（与 /schedules 列表口径相同）；
+        # 查询异常时静默回退纯轮换结果，不阻断 meta。
+        active_override = None
+        try:
+            overrides = (
+                session.query(ScheduleOverride)
+                .filter(ScheduleOverride.schedule_id == schedule.id)
+                .all()
+            )
+            current, active_override = apply_schedule_override(
+                current, list(overrides), now=now
+            )
+        except Exception:
+            logger.exception(
+                "Failed to apply schedule overrides for wizard meta, fallback to rotation",
+                extra={"tenant_id": tenant_id, "schedule_id": schedule.id},
+            )
+            active_override = None
         schedule_items.append(
             {
                 "id": schedule.id,
                 "name": schedule.name,
                 "current_oncall": current.name if current else "",
+                "has_active_override": active_override is not None,
             }
         )
 

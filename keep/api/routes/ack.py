@@ -140,42 +140,6 @@ def ack_stats(
     }
 
 
-@router.get("/{token}", description="On-call claim page (token-based, no login)")
-def ack_page(token: str, session: Session = Depends(get_session)):
-    record = session.exec(
-        select(AckRecord).where(AckRecord.ack_token == token)
-    ).first()
-    if record is None:
-        return HTMLResponse(
-            _ACK_PAGE.format(alert_name="链接无效", member_name="-",
-                             created_at="-", body='<p class="done">认领链接不存在或已失效</p>'),
-            status_code=404,
-        )
-    return _render_page(token, record.alert_name, record.notified_member_name,
-                        record.created_at, acked=record.acked_at is not None)
-
-
-@router.post("/{token}", description="Claim the alert (form submit from the claim page)")
-def ack_claim(token: str, session: Session = Depends(get_session)):
-    record = session.exec(
-        select(AckRecord).where(AckRecord.ack_token == token)
-    ).first()
-    if record is None:
-        return HTMLResponse(
-            _ACK_PAGE.format(alert_name="链接无效", member_name="-",
-                             created_at="-", body='<p class="done">认领链接不存在或已失效</p>'),
-            status_code=404,
-        )
-    if record.acked_at is None:
-        record.acked_at = datetime.datetime.utcnow()
-        record.acked_by = record.notified_member_name or None
-        session.add(record)
-        session.commit()
-        logger.info("Ack claimed for schedule=%s alert=%s", record.schedule_name, record.alert_name)
-    return _render_page(token, record.alert_name, record.notified_member_name,
-                        record.created_at, acked=True)
-
-
 @router.get("/recent", description="Recent claim records for a schedule")
 def ack_recent(
     schedule: str,
@@ -215,3 +179,39 @@ def ack_recent(
             }
         )
     return {"schedule": schedule, "records": result}
+
+
+@router.get("/{token}", description="On-call claim page (token-based, no login)")
+def ack_page(token: str, session: Session = Depends(get_session)):
+    record = session.exec(
+        select(AckRecord).where(AckRecord.ack_token == token)
+    ).first()
+    if record is None:
+        return HTMLResponse(
+            _ACK_PAGE.format(alert_name="链接无效", member_name="-",
+                             created_at="-", body='<p class="done">认领链接不存在或已失效</p>'),
+            status_code=404,
+        )
+    return _render_page(token, record.alert_name, record.notified_member_name,
+                        record.created_at, acked=record.acked_at is not None)
+
+
+@router.post("/{token}", description="Claim the alert (form submit from the claim page)")
+def ack_claim(token: str, session: Session = Depends(get_session)):
+    record = session.exec(
+        select(AckRecord).where(AckRecord.ack_token == token)
+    ).first()
+    if record is None:
+        return HTMLResponse(
+            _ACK_PAGE.format(alert_name="链接无效", member_name="-",
+                             created_at="-", body='<p class="done">认领链接不存在或已失效</p>'),
+            status_code=404,
+        )
+    if record.acked_at is None:
+        record.acked_at = datetime.datetime.utcnow()
+        record.acked_by = record.notified_member_name or None
+        session.add(record)
+        session.commit()
+        logger.info("Ack claimed for schedule=%s alert=%s", record.schedule_name, record.alert_name)
+    return _render_page(token, record.alert_name, record.notified_member_name,
+                        record.created_at, acked=True)

@@ -352,37 +352,83 @@ def gengfu_list_templates(
     group_id: Optional[str] = None,
     client: Optional[GengfuClient] = None,
 ) -> dict:
-    """查询内置工作流模板（POST /workflows/templates/query，cel 过滤 name/description）。
+    """查询内置工作流模板（POST /workflows/templates/query）。
+
+    Bug 修复：后端 CEL 只在中文 workflow.name（「更夫 · ...」）与 description 上
+    匹配、不含 workflow.id（gengfu-*），因此 only_gengfu=True 不能再用
+    name.contains("gengfu") 做后端过滤（会返回 0 条）。改为请求 cel=""
+    （后端已把 gengfu-* 置顶并附 is_recommended/origin 字段），本地按
+    origin/is_recommended/workflow_raw_id 前缀精确过滤后切片。
 
     Args:
-        keyword: 关键词（同时匹配模板 id 与描述，不区分大小写）。
-        only_gengfu: 只看更夫官方模板（name.contains("gengfu")），默认 True。
+        keyword: 关键词（only_gengfu=True 时本地匹配 id/名称/描述，不区分
+            大小写；only_gengfu=False 时仍走后端 CEL 搜索）。
+        only_gengfu: 只看更夫官方模板（本地精确过滤），默认 True。
         limit: 返回条数。
         group_id: 业务组 ID。
     """
-    conds: list[str] = []
-    if only_gengfu:
-        conds.append('name.contains("gengfu")')
     kw = (keyword or "").strip().lower()
-    if kw:
-        from gengfu_mcp.yaml_builder import cel_quote
+    safe_limit = max(1, min(int(limit), 100))
 
-        conds.append(
-            f"name.contains({cel_quote(kw)}) || description.contains({cel_quote(kw)})"
+    def _keyword_match(item: dict) -> bool:
+        if not kw:
+            return True
+        haystacks = [
+            str(item.get("workflow_raw_id") or ""),
+            str(item.get("name") or ""),
+            str(item.get("description") or ""),
+        ]
+        # 中文模板名/描述嵌套在 workflow dict 里（顶层 name 是 workflow id）
+        workflow = item.get("workflow")
+        if isinstance(workflow, dict):
+            haystacks += [
+                str(workflow.get("name") or ""),
+                str(workflow.get("description") or ""),
+            ]
+        return any(kw in h.lower() for h in haystacks)
+
+    def _is_gengfu(item: dict) -> bool:
+        # 后端 sort_workflow_templates 已为 gengfu-* 模板打标
+        return bool(
+            item.get("origin") == "gengfu"
+            or item.get("is_recommended")
+            or str(item.get("workflow_raw_id") or item.get("name") or "").startswith(
+                "gengfu-"
+            )
         )
-    body: dict[str, Any] = {
-        "limit": max(1, min(int(limit), 100)),
-        "offset": 0,
-        "cel": " && ".join(conds) if conds else None,
-    }
+
+    if only_gengfu:
+        # 后端 CEL 不匹配 workflow.id（gengfu-*），拉全量首页后本地过滤
+        body: dict[str, Any] = {
+            "limit": max(safe_limit, 100),
+            "offset": 0,
+            "cel": "",
+        }
+    else:
+        conds: list[str] = []
+        if kw:
+            from gengfu_mcp.yaml_builder import cel_quote
+
+            conds.append(
+                f"name.contains({cel_quote(kw)}) || description.contains({cel_quote(kw)})"
+            )
+        body = {
+            "limit": safe_limit,
+            "offset": 0,
+            "cel": " && ".join(conds) if conds else None,
+        }
     try:
         result = _client_or_new(client).post(
             "/workflows/templates/query", json=body, group_id=group_id
         )
+        items = list(result.get("results", []) or [])
+        if only_gengfu:
+            items = [it for it in items if _is_gengfu(it) and _keyword_match(it)]
+            items = items[:safe_limit]
         return {
             "ok": True,
-            "count": result.get("count"),
-            "templates": result.get("results", []),
+            "count": len(items),
+            "templates": items,
         }
     except GengfuApiError as exc:
         return _err(exc)
