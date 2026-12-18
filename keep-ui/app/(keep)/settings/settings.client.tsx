@@ -97,6 +97,8 @@ export default function SettingsPage() {
         ? 5
         : newSelectedTab === "workflow-template-visibility"
         ? 6
+        : newSelectedTab === "schedule"
+        ? 7
         : 0;
     const userSubTabIndex =
       newUserSubTab === "users"

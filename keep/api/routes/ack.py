@@ -138,6 +138,8 @@ def ack_stats(
         # MTTA：平均认领时长（秒）
         "mtta_seconds": round(sum(durations) / len(durations)) if durations else None,
     }
+
+
 @router.get("/{token}", description="On-call claim page (token-based, no login)")
 def ack_page(token: str, session: Session = Depends(get_session)):
     record = session.exec(
@@ -172,40 +174,6 @@ def ack_claim(token: str, session: Session = Depends(get_session)):
         logger.info("Ack claimed for schedule=%s alert=%s", record.schedule_name, record.alert_name)
     return _render_page(token, record.alert_name, record.notified_member_name,
                         record.created_at, acked=True)
-
-
-@router.get("/stats", description="Claim statistics for a schedule (MTTA etc.)")
-def ack_stats(
-    schedule: str,
-    days: int = 30,
-    authenticated_entity: AuthenticatedEntity = Depends(
-        IdentityManagerFactory.get_auth_verifier(["read:settings"])
-    ),
-    session: Session = Depends(get_session),
-):
-    tenant_id = authenticated_entity.tenant_id
-    since = datetime.datetime.utcnow() - datetime.timedelta(days=days)
-    records = session.exec(
-        select(AckRecord).where(
-            AckRecord.tenant_id == tenant_id,
-            AckRecord.schedule_name == schedule,
-            AckRecord.created_at >= since,
-        )
-    ).all()
-    durations = [
-        (r.acked_at - r.created_at).total_seconds()
-        for r in records
-        if r.acked_at is not None
-    ]
-    return {
-        "schedule": schedule,
-        "days": days,
-        "total": len(records),
-        "claimed": len(durations),
-        "claim_rate": round(len(durations) / len(records), 2) if records else None,
-        # MTTA：平均认领时长（秒）
-        "mtta_seconds": round(sum(durations) / len(durations)) if durations else None,
-    }
 
 
 @router.get("/recent", description="Recent claim records for a schedule")
